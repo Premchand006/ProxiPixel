@@ -38,6 +38,7 @@ export function GET(): Response {
     "",
     "- Upscaling is classical resampling and sharpening, not generative AI; it doesn't invent detail.",
     "- The watermark remover only removes Gemini's visible corner logo, not invisible watermarks such as SynthID.",
+    "- The AI label remover strips provenance metadata (C2PA, IPTC, XMP, EXIF, PNG text); it cannot remove signals embedded in the pixels.",
     "- Document conversion to and from PDF is text-based; layout, images and fonts are not preserved.",
     "- PDF tools work on whole pages and don't edit the text inside a page.",
     "",

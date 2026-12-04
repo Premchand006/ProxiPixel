@@ -15,6 +15,22 @@ function Delta({ it }: { it: QueueItem }) {
   if (it.resultKind === "watermark") {
     return <span className="delta good">✓ watermark removed</span>;
   }
+  if (it.resultKind === "ailabel") {
+    const by = it.generators?.length ? ` (${it.generators.join(", ")})` : "";
+    const how = it.reencoded ? " · re-encoded as PNG" : " · pixels unchanged";
+    return it.labels?.length ? (
+      <span
+        className="delta good"
+        title={`Removed: ${it.labels.join(", ")}${by}`}
+      >
+        ✓ removed {it.labels.join(" · ")}
+        {by}
+        {how}
+      </span>
+    ) : (
+      <span className="delta good">✓ no AI labels found{how}</span>
+    );
+  }
   if (!it.origSize || !it.resultSize) return null;
   const pct = Math.round((1 - it.resultSize / it.origSize) * 100);
   return pct > 0 ? (

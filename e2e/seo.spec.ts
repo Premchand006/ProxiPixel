@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { TOOL_LIST } from "../lib/seo/site";
 
 // Landing pages, crawler files and indexing rules, checked against the real
 // server: each tool URL opens its own tab, tab switches keep the URL in sync,
@@ -53,7 +54,7 @@ test("a format page preselects its output format", async ({ page }) => {
 test("footer links every tool and the unknown slugs 404", async ({ page }) => {
   await page.goto("/");
   const tools = page.getByRole("navigation", { name: "Tools" });
-  await expect(tools.getByRole("link")).toHaveCount(7);
+  await expect(tools.getByRole("link")).toHaveCount(TOOL_LIST.length);
   const res = await page.goto("/not-a-real-tool");
   expect(res?.status()).toBe(404);
 });

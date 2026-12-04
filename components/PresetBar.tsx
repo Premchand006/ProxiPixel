@@ -11,6 +11,7 @@ import type {
   OptimizeUIOptions,
   UpscaleUIOptions,
   WatermarkUIOptions,
+  AiLabelUIOptions,
 } from "@/lib/app/types";
 import type { VideoOptions } from "@/lib/engine/types";
 
@@ -22,7 +23,7 @@ interface PresetLite {
 }
 
 export function PresetBar() {
-  const { mode, options, setConvert, setUp, setOp, setWm, setVid } =
+  const { mode, options, setConvert, setUp, setOp, setWm, setAi, setVid } =
     useStudio();
   const { toast } = useToast();
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
@@ -60,7 +61,9 @@ export function PresetBar() {
             ? options.op
             : mode === "watermark"
               ? options.wm
-              : options.vid;
+              : mode === "ailabel"
+                ? options.ai
+                : options.vid;
     return s as unknown as Record<string, unknown>;
   };
 
@@ -70,6 +73,7 @@ export function PresetBar() {
     else if (p.tool === "upscale") setUp(s as Partial<UpscaleUIOptions>);
     else if (p.tool === "optimize") setOp(s as Partial<OptimizeUIOptions>);
     else if (p.tool === "watermark") setWm(s as Partial<WatermarkUIOptions>);
+    else if (p.tool === "ailabel") setAi(s as Partial<AiLabelUIOptions>);
     else if (p.tool === "video") setVid(s as Partial<VideoOptions>);
   }
 
