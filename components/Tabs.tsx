@@ -9,6 +9,7 @@ const TABS: Array<{ mode: Mode; label: string }> = [
   { mode: "upscale", label: "Upscale" },
   { mode: "optimize", label: "Optimize" },
   { mode: "watermark", label: "Watermark" },
+  { mode: "ailabel", label: "AI label" },
   { mode: "video", label: "Video" },
   { mode: "documents", label: "Documents" },
   { mode: "pdftools", label: "PDF tools" },

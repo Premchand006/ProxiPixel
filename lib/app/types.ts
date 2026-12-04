@@ -10,6 +10,7 @@ export type Mode =
   | "upscale"
   | "optimize"
   | "watermark"
+  | "ailabel"
   | "video"
   | "documents"
   | "pdftools";
@@ -41,6 +42,9 @@ export interface QueueItem {
   outW?: number; // upscale output dims
   outH?: number;
   usedQ?: number; // optimize quality used
+  labels?: string[]; // ailabel: kinds of metadata removed ("C2PA", "XMP", ...)
+  generators?: string[]; // ailabel: AI generators named in the metadata
+  reencoded?: boolean; // ailabel: container couldn't be rewritten, pixels re-encoded
   // ---- persistence (signed in) ----
   jobId?: string; // jobs row id, set after recordJob
   saved?: boolean; // output uploaded to Storage
@@ -88,11 +92,18 @@ export interface WatermarkUIOptions {
   adaptive: "auto" | "always" | "never";
 }
 
+/** Options for the AI-label (provenance metadata) removal tool. */
+export interface AiLabelUIOptions {
+  /** "ai": labels only, camera EXIF kept. "all": every metadata block. */
+  scope: "ai" | "all";
+}
+
 export interface Options {
   convert: ConvertOptions;
   up: UpscaleUIOptions;
   op: OptimizeUIOptions;
   wm: WatermarkUIOptions;
+  ai: AiLabelUIOptions;
   vid: VideoOptions;
 }
 
@@ -110,6 +121,7 @@ export const DEFAULT_OPTIONS: Options = {
   },
   op: { mode: "quality", q: 75, size: 200, fmt: "avif", maxW: 0 },
   wm: { fmt: "png", q: 92, adaptive: "auto" },
+  ai: { scope: "ai" },
   vid: {
     fmt: "mp4",
     q: 65,
@@ -140,6 +152,7 @@ export const TAB_TITLES: Record<Mode, string> = {
   upscale: "Drop images to upscale",
   optimize: "Drop images to optimize",
   watermark: "Drop Gemini images to remove watermarks",
+  ailabel: "Drop AI images to strip their AI labels",
   video: "Drop videos to convert, trim or crop",
   documents: "Drop documents & spreadsheets to convert",
   pdftools: "Drop PDFs to edit",
@@ -153,6 +166,7 @@ export const TAB_DESCRIPTIONS: Record<Mode, string> = {
   upscale: "Enlarge an image, up to 4K, with sharpening.",
   optimize: "Shrink an image to a target quality or a target size in KB.",
   watermark: "Remove the visible Gemini watermark from an AI-generated image.",
+  ailabel: "Strip the C2PA, IPTC and XMP metadata behind “Made with AI” labels, without touching the pixels.",
   video: "Transcode, trim, crop, or mute a video clip.",
   documents: "Convert documents and spreadsheets: Word, Markdown, HTML, Excel, CSV and more.",
   pdftools: "Merge, split, reorder, rotate, crop, and add page numbers to a PDF.",

@@ -14,7 +14,7 @@ all without your files ever leaving your device.
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Supabase](https://img.shields.io/badge/Supabase-Auth_·_Postgres_·_Storage-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com/)
-[![Tests](https://img.shields.io/badge/tests-138_unit_·_44_e2e-success)](#quality)
+[![Tests](https://img.shields.io/badge/tests-155_unit_·_45_e2e-success)](#quality)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
 
 [Features](#features) · [Architecture](#architecture) · [SEO](#seo--discoverability) · [Getting started](#getting-started) · [Deployment](#deployment) · [Security](#security--privacy) · [Contributing](#contributing)
@@ -38,7 +38,7 @@ TypeScript engines.
 
 ## Features
 
-Seven tools in one workspace, each with its own landing page:
+Eight tools in one workspace, each with its own landing page:
 
 | Tool | Capability | Formats |
 | :--- | :--- | :--- |
@@ -46,6 +46,7 @@ Seven tools in one workspace, each with its own landing page:
 | **Upscale** (`/image-upscaler`) | Enlarge up to 4K UHD with gamma-correct Lanczos resampling, linear-light denoise, noise-gated clarity and thresholded sharpening | Any image, up to 3840 px on the long edge |
 | **Optimize** (`/image-compressor`) | Compress to a target quality, or to a target file size found by binary search | AVIF · WebP · JPG, with an optional width cap |
 | **Watermark** (`/gemini-watermark-remover`) | Remove Gemini's visible logo by solving the alpha-blend equation, with no generative fill | PNG · JPG · WebP |
+| **AI label** (`/ai-label-remover`) | Strip the C2PA, IPTC and XMP metadata behind "Made with AI" labels, without re-encoding | JPG · PNG · WebP lossless; AVIF · HEIC · GIF · TIFF · BMP saved as PNG |
 | **Video** (`/video-converter`) | Transcode, trim, crop to an aspect ratio, change frame rate and mute, using FFmpeg.wasm | MP4 (H.264) · WebM (VP9) · GIF |
 | **Documents** (`/document-converter`) | Two-way conversion of documents and spreadsheets, bridged through tables | DOCX · ODT · RTF · PDF · MD · HTML · TXT · XLSX · CSV · ODS · PPTX (input) |
 | **PDF tools** (`/pdf-tools`) | Merge, split, remove, extract, reorder, rotate, crop margins and add page numbers | PDF |
@@ -146,6 +147,28 @@ flowchart LR
 At native Gemini output sizes the removal is lossless. If an image has been resized, a
 local re-fit cleans up any faint ghost that remains on a uniform background.
 
+### AI label removal
+
+Platforms decide to show a "Made with AI" label mostly by reading what the file says
+about itself. Generators and editors record that in several places:
+
+| Signal | Where it lives |
+| :--- | :--- |
+| C2PA Content Credentials | JUMBF boxes: JPEG APP11, PNG `caBX`, WebP `C2PA` |
+| IPTC `DigitalSourceType = trainedAlgorithmicMedia` | XMP packet, and the IPTC block in the Photoshop APP13 resource |
+| Generator name (Midjourney, Firefly, DALL·E, …) | EXIF Software / ImageDescription / UserComment |
+| Prompt and sampler settings | PNG text chunks (`parameters`, ComfyUI `prompt`/`workflow`, …) |
+
+[`lib/engine/ailabel.ts`](lib/engine/ailabel.ts) rewrites the container instead of
+re-encoding it. JPEG segments, PNG chunks and WebP chunks are copied only when a decoder
+needs them to show the same pixels (frame headers, tables, image data, ICC profile), so
+the compressed image data comes through byte for byte. **AI labels** mode keeps camera
+EXIF that names no generator; **All metadata** drops it too but re-writes the EXIF
+orientation alone, so photos don't turn sideways. The output is inspected again before
+it's returned, and the job fails rather than handing back a file that still carries a
+label. Containers it can't rewrite (AVIF, HEIC, GIF, TIFF, BMP, PDF pages) are re-encoded
+from the decoded pixels as PNG, and the result card says so.
+
 ### Document conversion
 
 Documents convert through an intermediate model of HTML blocks, and spreadsheets through a
@@ -214,7 +237,7 @@ fails the build if the SEO score drops below 95.
 ├── app/                 Next.js App Router: studio, login, library, presets, public shares
 ├── components/          React UI: studio shell, tool panels, queue, compare, auth
 ├── lib/
-│   ├── engine/          Framework-independent media engine (image, video, PDF, watermark)
+│   ├── engine/          Framework-independent media engine (image, video, PDF, watermark, AI labels)
 │   ├── docs/            Document and spreadsheet conversion hub
 │   ├── app/             Client state, processing dispatch, downloads, theming
 │   ├── seo/             Landing-page copy, metadata, JSON-LD and social-card builders
@@ -328,6 +351,9 @@ tests of the encoders and argument builders instead.
   it can't invent new detail the way a trained super-resolution model does.
 - **Watermark** removes only Gemini's visible corner logo. It does not affect invisible
   watermarks such as SynthID.
+- **AI label** removes metadata only. It can't remove signals embedded in the pixels,
+  such as Google's SynthID, and a platform may still classify an image as AI by looking
+  at it.
 - **Documents** can import `.pptx` but not export it, and legacy `.ppt` is not supported.
   Full Office fidelity would need server-side LibreOffice, which goes against the
   no-upload design.
