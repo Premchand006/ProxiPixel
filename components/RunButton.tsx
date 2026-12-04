@@ -8,6 +8,7 @@ const LABELS: Record<Mode, string> = {
   upscale: "Upscale all",
   optimize: "Optimize all",
   watermark: "Remove watermarks",
+  ailabel: "Remove AI labels",
   video: "Process video",
   documents: "Convert documents",
   pdftools: "Run",

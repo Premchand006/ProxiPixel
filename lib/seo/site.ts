@@ -244,6 +244,48 @@ export const TOOLS: Record<Mode, ToolPage> = {
       },
     ],
   },
+  ailabel: {
+    mode: "ailabel",
+    path: "/ai-label-remover",
+    name: "AI label remover",
+    title: "Remove AI Labels and C2PA Metadata from Images",
+    description:
+      "Strip the C2PA Content Credentials, IPTC and XMP tags behind “Made with AI” labels from JPG, PNG and WebP images. Pixels stay untouched and nothing is uploaded.",
+    h1: "Remove AI labels from image metadata",
+    lead: "Rewrite the file without its provenance metadata and keep every pixel exactly as it was.",
+    keywords: [
+      "remove ai label",
+      "ai label remover",
+      "remove made with ai label",
+      "remove c2pa metadata",
+      "content credentials remover",
+    ],
+    steps: [
+      "Add JPG, PNG or WebP images (AVIF, HEIC and others work too).",
+      "Choose AI labels only, or all metadata including camera and GPS data.",
+      "Press Remove; each card lists what was found, then download.",
+    ],
+    features: [
+      "Removes C2PA Content Credentials, IPTC DigitalSourceType and XMP tags",
+      "Strips Stable Diffusion and ComfyUI prompt data from PNG text chunks",
+      "Names the generator found in the metadata, such as Midjourney or Firefly",
+      "Lossless for JPG, PNG and WebP: the image data is copied byte for byte",
+      "Checks the output again and fails loudly if a label survived",
+    ],
+    formats:
+      "JPG, PNG and WebP rewritten losslessly; AVIF, HEIC, GIF, TIFF and BMP saved as PNG.",
+    questions: [
+      PRIVACY_QA,
+      {
+        q: "Will this stop platforms from labelling my image as AI?",
+        a: "It removes what the file says about itself, which is what most labels are based on. It cannot remove watermarks hidden in the pixels, such as Google's SynthID, and a platform may still detect AI imagery by analysing the picture.",
+      },
+      {
+        q: "Does removing the metadata reduce quality?",
+        a: "No. For JPG, PNG and WebP the compressed image data is copied unchanged, so the pixels are identical. Only formats the tool cannot rewrite, such as AVIF and HEIC, are re-encoded, and those are saved as lossless PNG.",
+      },
+    ],
+  },
   video: {
     mode: "video",
     path: "/video-converter",
@@ -375,6 +417,7 @@ export const TOOL_LIST: ToolPage[] = [
   TOOLS.upscale,
   TOOLS.optimize,
   TOOLS.watermark,
+  TOOLS.ailabel,
   TOOLS.video,
   TOOLS.documents,
   TOOLS.pdftools,

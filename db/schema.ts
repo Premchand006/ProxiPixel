@@ -5,7 +5,7 @@ import {
   pgTable, uuid, text, bigint, jsonb, timestamp, pgEnum,
 } from "drizzle-orm/pg-core";
 
-export const jobKind = pgEnum("job_kind", ["convert", "upscale", "optimize", "watermark", "video"]);
+export const jobKind = pgEnum("job_kind", ["convert", "upscale", "optimize", "watermark", "ailabel", "video"]);
 export const jobStatus = pgEnum("job_status", ["done", "failed"]);
 
 // Mirrors auth.users (Supabase). One profile per user, created via trigger on signup.
@@ -36,7 +36,7 @@ export const jobs = pgTable("jobs", {
 export const presets = pgTable("presets", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: uuid("user_id").notNull(),
-  tool: text("tool").notNull(),                // 'convert' | 'upscale' | 'optimize' | 'video'
+  tool: text("tool").notNull(),                // a toolEnum value (server/validation.ts)
   name: text("name").notNull(),
   settings: jsonb("settings").$type<Record<string, unknown>>().notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),

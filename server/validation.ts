@@ -11,6 +11,7 @@ export const toolEnum = z.enum([
   "upscale",
   "optimize",
   "watermark",
+  "ailabel",
   "video",
 ]);
 export const jobStatusEnum = z.enum(["done", "failed"]);

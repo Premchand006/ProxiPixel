@@ -18,6 +18,7 @@ import { setFFmpegCallbacks } from "@/lib/engine/video/ffmpeg";
 import {
   DEFAULT_OPTIONS,
   VIDEO_EXT,
+  type AiLabelUIOptions,
   type ConvertOptions,
   type Mode,
   type Options,
@@ -56,6 +57,7 @@ interface StudioActions {
   setUp: (patch: Partial<UpscaleUIOptions>) => void;
   setOp: (patch: Partial<OptimizeUIOptions>) => void;
   setWm: (patch: Partial<WatermarkUIOptions>) => void;
+  setAi: (patch: Partial<AiLabelUIOptions>) => void;
   setVid: (patch: Partial<VideoOptions>) => void;
   addFiles: (files: FileList | File[]) => void;
   runAll: () => Promise<void>;
@@ -90,7 +92,9 @@ function toJobInput(
           ? options.op.fmt
           : mode === "watermark"
             ? options.wm.fmt
-            : options.vid.fmt;
+            : mode === "ailabel"
+              ? (res.resultName?.split(".").pop() ?? null)
+              : options.vid.fmt;
   const toolOptions =
     mode === "convert"
       ? options.convert
@@ -100,7 +104,9 @@ function toJobInput(
           ? options.op
           : mode === "watermark"
             ? options.wm
-            : options.vid;
+            : mode === "ailabel"
+              ? options.ai
+              : options.vid;
   return {
     // The Documents tab is self-contained and never records jobs, so `mode`
     // here is always one of the recordable image/video tools.
@@ -176,6 +182,9 @@ export function StudioProvider({
   const setWm = useCallback((patch: Partial<WatermarkUIOptions>) => {
     setOptions((p) => ({ ...p, wm: { ...p.wm, ...patch } }));
   }, []);
+  const setAi = useCallback((patch: Partial<AiLabelUIOptions>) => {
+    setOptions((p) => ({ ...p, ai: { ...p.ai, ...patch } }));
+  }, []);
   const setVid = useCallback((patch: Partial<VideoOptions>) => {
     setOptions((p) => ({ ...p, vid: { ...p.vid, ...patch } }));
   }, []);
@@ -200,6 +209,9 @@ export function StudioProvider({
           outW: undefined,
           outH: undefined,
           usedQ: undefined,
+          labels: undefined,
+          generators: undefined,
+          reencoded: undefined,
           jobId: undefined,
           saved: false,
           saving: false,
@@ -317,6 +329,7 @@ export function StudioProvider({
           id,
           name: file.name,
           kind: "image",
+          file, // the AI-label tool rewrites the original bytes losslessly
           w: 0,
           h: 0,
           origSize: file.size,
@@ -549,6 +562,7 @@ export function StudioProvider({
       setUp,
       setOp,
       setWm,
+      setAi,
       setVid,
       addFiles,
       runAll,
@@ -577,6 +591,7 @@ export function StudioProvider({
       setUp,
       setOp,
       setWm,
+      setAi,
       setVid,
       addFiles,
       runAll,
