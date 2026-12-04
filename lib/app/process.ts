@@ -2,6 +2,12 @@ import { canvasToRaw, rawToCanvas } from "@/lib/engine/canvas";
 import { EXT, encode } from "@/lib/engine/encode";
 import { enhance, lanczosResize, UHD_4K_LONG_EDGE } from "@/lib/engine/upscale";
 import { removeWatermark } from "@/lib/engine/watermark";
+import {
+  inspectLabels,
+  LABEL_MIME,
+  stripLabels,
+  summarizeRemoved,
+} from "@/lib/engine/ailabel";
 import { optimizeToTargetSize } from "@/lib/engine/optimize";
 import { processVideo } from "@/lib/engine/video/ffmpeg";
 import type { ImageFormat } from "@/lib/engine/types";
@@ -15,7 +21,15 @@ const isLossy = (fmt: ImageFormat): boolean => LOSSY.has(fmt);
 /** The fields a finished job contributes back to its queue item. */
 export type JobResult = Pick<
   QueueItem,
-  "resultBlob" | "resultName" | "resultKind" | "outW" | "outH" | "usedQ"
+  | "resultBlob"
+  | "resultName"
+  | "resultKind"
+  | "outW"
+  | "outH"
+  | "usedQ"
+  | "labels"
+  | "generators"
+  | "reencoded"
 >;
 
 /**
@@ -38,6 +52,10 @@ export async function runJob(
       resultName: `${base}_out.${options.vid.fmt}`,
       resultKind: "video",
     };
+  }
+
+  if (mode === "ailabel") {
+    return removeAiLabels(item, base, options.ai.scope);
   }
 
   const canvas = item.canvas;
@@ -152,5 +170,45 @@ export async function runJob(
     resultName: `${base}_opt.${EXT[op.fmt]}`,
     resultKind: "optimize",
     usedQ,
+  };
+}
+
+/**
+ * AI-label removal. JPEG, PNG and WebP are rewritten without their provenance
+ * metadata and the image data is copied byte for byte. Other containers (AVIF,
+ * HEIC, GIF, TIFF, BMP, PDF pages) are re-encoded from the decoded pixels to
+ * PNG, which carries no metadata at all.
+ */
+async function removeAiLabels(
+  item: QueueItem,
+  base: string,
+  scope: "ai" | "all",
+): Promise<JobResult> {
+  const src = item.file ? new Uint8Array(await item.file.arrayBuffer()) : null;
+  const report = src ? inspectLabels(src) : null;
+  const generators = report?.generators ?? [];
+  const stripped = src ? stripLabels(src, scope) : null;
+  if (stripped) {
+    const ext = item.name.match(/\.([^.]+)$/)?.[1] ?? stripped.format;
+    return {
+      resultBlob: new Blob([stripped.bytes as Uint8Array<ArrayBuffer>], {
+        type: LABEL_MIME[stripped.format],
+      }),
+      resultName: `${base}_clean.${ext}`,
+      resultKind: "ailabel",
+      labels: summarizeRemoved(stripped.removed),
+      generators,
+      reencoded: false,
+    };
+  }
+  if (!item.canvas) throw new Error("No image source");
+  const blob = await encode(item.canvas, "png");
+  return {
+    resultBlob: blob,
+    resultName: `${base}_clean.png`,
+    resultKind: "ailabel",
+    labels: report ? summarizeRemoved(report.blocks) : [],
+    generators,
+    reencoded: true,
   };
 }
