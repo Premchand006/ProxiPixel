@@ -1,1 +1,1 @@
-ALTER TYPE "public"."job_kind" ADD VALUE 'ailabel' BEFORE 'video';
+ALTER TYPE "public"."job_kind" ADD VALUE IF NOT EXISTS 'ailabel' BEFORE 'video';
