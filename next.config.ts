@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { withSentryConfig } from "@sentry/nextjs";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 // Supabase origins (auth/storage/realtime): the only third party the app
 // ever talks to at runtime. Every media library (FFmpeg.wasm, pdf.js, gifenc,
