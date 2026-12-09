@@ -30,7 +30,7 @@
     "@supabase/ssr": "0.12.5",
     "@supabase/supabase-js": "2.118.0",
     "@upstash/ratelimit": "2.2.0",
-    "@upstash/redis": "1.40.0",
+    "@upstash/redis": "1.41.1",
     "docx": "9.7.1",
     "drizzle-orm": "0.45.2",
     "gifenc": "1.0.3",
