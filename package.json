@@ -32,7 +32,7 @@
     "@upstash/ratelimit": "2.2.0",
     "@upstash/redis": "1.40.0",
     "docx": "9.7.1",
-    "drizzle-orm": "0.45.2",
+    "drizzle-orm": "0.45.4",
     "gifenc": "1.0.3",
     "heic-to": "1.6.7",
     "jspdf": "4.2.1",
