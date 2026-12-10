@@ -22,7 +22,8 @@ export function Tabs() {
   function onKeyDown(e: React.KeyboardEvent, index: number): void {
     let next = index;
     if (e.key === "ArrowRight") next = (index + 1) % TABS.length;
-    else if (e.key === "ArrowLeft") next = (index - 1 + TABS.length) % TABS.length;
+    else if (e.key === "ArrowLeft")
+      next = (index - 1 + TABS.length) % TABS.length;
     else if (e.key === "Home") next = 0;
     else if (e.key === "End") next = TABS.length - 1;
     else return;

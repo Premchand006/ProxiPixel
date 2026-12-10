@@ -23,7 +23,12 @@ export function UpscalePanel() {
     <>
       <div className="field">
         <label>Scale</label>
-        <div className="seg" id="upScale" role="group" aria-label="Scale factor">
+        <div
+          className="seg"
+          id="upScale"
+          role="group"
+          aria-label="Scale factor"
+        >
           {SCALES.map((s) => (
             <button
               key={s.v}

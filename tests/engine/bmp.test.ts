@@ -15,8 +15,7 @@ describe("encodeBMP", () => {
     width: 2,
     height: 2,
     data: new Uint8ClampedArray([
-      255, 0, 0, 255, /* */ 0, 255, 0, 255,
-      0, 0, 255, 255, /* */ 0, 0, 0, 128,
+      255, 0, 0, 255, /* */ 0, 255, 0, 255, 0, 0, 255, 255, /* */ 0, 0, 0, 128,
     ]),
   };
   const bmp = encodeBMP(img);
@@ -46,13 +45,13 @@ describe("encodeBMP", () => {
     const px = bmp.slice(54); // pixel array
     // File row 0 = bottom source row (y=1): blue, then black@50% over white.
     expect([...px.slice(0, 8)]).toEqual([
-      255, 0, 0, /* blue  -> B,G,R */ 127, 127, 127, /* black@.5 over white */
-      0, 0, /* row padding */
+      255, 0, 0, /* blue  -> B,G,R */ 127, 127, 127 /* black@.5 over white */,
+      0, 0 /* row padding */,
     ]);
     // File row 1 = top source row (y=0): red, then green.
     expect([...px.slice(8, 16)]).toEqual([
-      0, 0, 255, /* red   -> B,G,R */ 0, 255, 0, /* green -> B,G,R */
-      0, 0, /* row padding */
+      0, 0, 255, /* red   -> B,G,R */ 0, 255, 0 /* green -> B,G,R */, 0,
+      0 /* row padding */,
     ]);
   });
 });

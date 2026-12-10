@@ -3,11 +3,7 @@
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getDb } from "./db";
-import {
-  countSavedOutputs,
-  selectJobById,
-  setJobOutputPath,
-} from "./queries";
+import { countSavedOutputs, selectJobById, setJobOutputPath } from "./queries";
 import {
   canSaveMore,
   extForTarget,

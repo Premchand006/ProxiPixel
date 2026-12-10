@@ -29,27 +29,27 @@ Most online converters upload your files to someone else's server. ProxiPixel do
 work on your own device instead, using the Canvas API, WebAssembly and purpose-built
 TypeScript engines.
 
-| | |
-| :--- | :--- |
-| **Private by design** | Media is decoded, processed and encoded locally. Servers never receive it. |
-| **Zero processing cost** | There is no transcoding backend to scale, because each visitor's browser does its own work. |
-| **No install, no sign-up** | Every tool works signed out. An account only adds history, presets and a saved library. |
-| **Supply-chain safe** | Every runtime library is pinned, vendored and served from the app's own origin. Nothing loads from a CDN. |
+|                            |                                                                                                           |
+| :------------------------- | :-------------------------------------------------------------------------------------------------------- |
+| **Private by design**      | Media is decoded, processed and encoded locally. Servers never receive it.                                |
+| **Zero processing cost**   | There is no transcoding backend to scale, because each visitor's browser does its own work.               |
+| **No install, no sign-up** | Every tool works signed out. An account only adds history, presets and a saved library.                   |
+| **Supply-chain safe**      | Every runtime library is pinned, vendored and served from the app's own origin. Nothing loads from a CDN. |
 
 ## Features
 
 Eight tools in one workspace, each with its own landing page:
 
-| Tool | Capability | Formats |
-| :--- | :--- | :--- |
-| **Convert** (`/`) | Re-encode between image formats, including PDF ⇄ image | PNG · JPG · WebP · AVIF · BMP · GIF · TIFF · PDF · HEIC (input) |
-| **Upscale** (`/image-upscaler`) | Enlarge up to 4K UHD with gamma-correct Lanczos resampling, linear-light denoise, noise-gated clarity and thresholded sharpening | Any image, up to 3840 px on the long edge |
-| **Optimize** (`/image-compressor`) | Compress to a target quality, or to a target file size found by binary search | AVIF · WebP · JPG, with an optional width cap |
-| **Watermark** (`/gemini-watermark-remover`) | Remove Gemini's visible logo by solving the alpha-blend equation, with no generative fill | PNG · JPG · WebP |
-| **AI label** (`/ai-label-remover`) | Strip the C2PA, IPTC and XMP metadata behind "Made with AI" labels, without re-encoding | JPG · PNG · WebP lossless; AVIF · HEIC · GIF · TIFF · BMP saved as PNG |
-| **Video** (`/video-converter`) | Transcode, trim, crop to an aspect ratio, change frame rate and mute, using FFmpeg.wasm | MP4 (H.264) · WebM (VP9) · GIF |
-| **Documents** (`/document-converter`) | Two-way conversion of documents and spreadsheets, bridged through tables | DOCX · ODT · RTF · PDF · MD · HTML · TXT · XLSX · CSV · ODS · PPTX (input) |
-| **PDF tools** (`/pdf-tools`) | Merge, split, remove, extract, reorder, rotate, crop margins and add page numbers | PDF |
+| Tool                                        | Capability                                                                                                                       | Formats                                                                    |
+| :------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------- |
+| **Convert** (`/`)                           | Re-encode between image formats, including PDF ⇄ image                                                                           | PNG · JPG · WebP · AVIF · BMP · GIF · TIFF · PDF · HEIC (input)            |
+| **Upscale** (`/image-upscaler`)             | Enlarge up to 4K UHD with gamma-correct Lanczos resampling, linear-light denoise, noise-gated clarity and thresholded sharpening | Any image, up to 3840 px on the long edge                                  |
+| **Optimize** (`/image-compressor`)          | Compress to a target quality, or to a target file size found by binary search                                                    | AVIF · WebP · JPG, with an optional width cap                              |
+| **Watermark** (`/gemini-watermark-remover`) | Remove Gemini's visible logo by solving the alpha-blend equation, with no generative fill                                        | PNG · JPG · WebP                                                           |
+| **AI label** (`/ai-label-remover`)          | Strip the C2PA, IPTC and XMP metadata behind "Made with AI" labels, without re-encoding                                          | JPG · PNG · WebP lossless; AVIF · HEIC · GIF · TIFF · BMP saved as PNG     |
+| **Video** (`/video-converter`)              | Transcode, trim, crop to an aspect ratio, change frame rate and mute, using FFmpeg.wasm                                          | MP4 (H.264) · WebM (VP9) · GIF                                             |
+| **Documents** (`/document-converter`)       | Two-way conversion of documents and spreadsheets, bridged through tables                                                         | DOCX · ODT · RTF · PDF · MD · HTML · TXT · XLSX · CSV · ODS · PPTX (input) |
+| **PDF tools** (`/pdf-tools`)                | Merge, split, remove, extract, reorder, rotate, crop margins and add page numbers                                                | PDF                                                                        |
 
 **Every tool also includes:**
 
@@ -152,12 +152,12 @@ local re-fit cleans up any faint ghost that remains on a uniform background.
 Platforms decide to show a "Made with AI" label mostly by reading what the file says
 about itself. Generators and editors record that in several places:
 
-| Signal | Where it lives |
-| :--- | :--- |
-| C2PA Content Credentials | JUMBF boxes: JPEG APP11, PNG `caBX`, WebP `C2PA` |
+| Signal                                             | Where it lives                                                 |
+| :------------------------------------------------- | :------------------------------------------------------------- |
+| C2PA Content Credentials                           | JUMBF boxes: JPEG APP11, PNG `caBX`, WebP `C2PA`               |
 | IPTC `DigitalSourceType = trainedAlgorithmicMedia` | XMP packet, and the IPTC block in the Photoshop APP13 resource |
-| Generator name (Midjourney, Firefly, DALL·E, …) | EXIF Software / ImageDescription / UserComment |
-| Prompt and sampler settings | PNG text chunks (`parameters`, ComfyUI `prompt`/`workflow`, …) |
+| Generator name (Midjourney, Firefly, DALL·E, …)    | EXIF Software / ImageDescription / UserComment                 |
+| Prompt and sampler settings                        | PNG text chunks (`parameters`, ComfyUI `prompt`/`workflow`, …) |
 
 [`lib/engine/ailabel.ts`](lib/engine/ailabel.ts) rewrites the container instead of
 re-encoding it. JPEG segments, PNG chunks and WebP chunks are copied only when a decoder
@@ -197,17 +197,17 @@ statically generated landing page. All of it is driven by one data module,
 [`lib/seo/site.ts`](lib/seo/site.ts), so titles, descriptions, the sitemap,
 structured data, `llms.txt` and the on-page guides can't drift apart.
 
-| Piece | Where | What it does |
-| :--- | :--- | :--- |
-| Tool landing pages | `app/[tool]/page.tsx` | `/image-upscaler`, `/pdf-tools`, …: open the studio on that tool with its own H1, intro and guide |
-| Format pages | `app/convert/[pair]/page.tsx` | 12 curated pairs such as `/convert/heic-to-jpg`, with the output format preselected and pair-specific notes |
-| Tab ⇄ URL sync | `components/Studio.tsx` | Switching tabs updates the URL and `<title>` (via `history.replaceState`), keeping queued files |
-| Metadata | `lib/seo/metadata.ts` | Canonical URL, Open Graph, Twitter card and keywords per page; `noindex` for account and share pages |
-| Structured data | `lib/seo/jsonld.ts` | `WebSite` + `Organization` site-wide, a free `WebApplication` per tool, `BreadcrumbList` on sub-pages |
-| Social cards | `app/**/opengraph-image.tsx` | 1200×630 Open Graph images generated at build time for every page |
-| Crawler files | `app/sitemap.ts`, `app/robots.ts`, `app/llms.txt/route.ts` | Sitemap of every landing page, permissive robots rules, and an [llms.txt](https://llmstxt.org) map for AI assistants |
-| Icons & PWA | `app/favicon.ico`, `app/icon.png`, `app/apple-icon.png`, `app/manifest.ts` | Lightweight icons derived from the logo by `tools/generate-icons.mjs`, plus a web app manifest |
-| Footer links | `components/SiteFooter.tsx` | Plain `<a href>` links to every landing page, since the tool tabs are buttons |
+| Piece              | Where                                                                      | What it does                                                                                                         |
+| :----------------- | :------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
+| Tool landing pages | `app/[tool]/page.tsx`                                                      | `/image-upscaler`, `/pdf-tools`, …: open the studio on that tool with its own H1, intro and guide                    |
+| Format pages       | `app/convert/[pair]/page.tsx`                                              | 12 curated pairs such as `/convert/heic-to-jpg`, with the output format preselected and pair-specific notes          |
+| Tab ⇄ URL sync     | `components/Studio.tsx`                                                    | Switching tabs updates the URL and `<title>` (via `history.replaceState`), keeping queued files                      |
+| Metadata           | `lib/seo/metadata.ts`                                                      | Canonical URL, Open Graph, Twitter card and keywords per page; `noindex` for account and share pages                 |
+| Structured data    | `lib/seo/jsonld.ts`                                                        | `WebSite` + `Organization` site-wide, a free `WebApplication` per tool, `BreadcrumbList` on sub-pages                |
+| Social cards       | `app/**/opengraph-image.tsx`                                               | 1200×630 Open Graph images generated at build time for every page                                                    |
+| Crawler files      | `app/sitemap.ts`, `app/robots.ts`, `app/llms.txt/route.ts`                 | Sitemap of every landing page, permissive robots rules, and an [llms.txt](https://llmstxt.org) map for AI assistants |
+| Icons & PWA        | `app/favicon.ico`, `app/icon.png`, `app/apple-icon.png`, `app/manifest.ts` | Lightweight icons derived from the logo by `tools/generate-icons.mjs`, plus a web app manifest                       |
+| Footer links       | `components/SiteFooter.tsx`                                                | Plain `<a href>` links to every landing page, since the tool tabs are buttons                                        |
 
 Private routes (`/library`, `/presets`, `/login`, `/s/*`) carry both a `noindex`
 robots meta tag and an `X-Robots-Tag` header. The format pages are deliberately
@@ -218,17 +218,17 @@ fails the build if the SEO score drops below 95.
 
 ## Tech stack
 
-| Layer | Technology |
-| :--- | :--- |
-| Framework | Next.js 16 (App Router, Server Actions, React Server Components), React 19 |
-| Language | TypeScript (strict) |
-| Styling | Tailwind CSS 4, CSS custom properties, `light-dark()` theming |
-| Image engine | Canvas API; Lanczos, Gaussian unsharp mask, BMP encoder and size optimizer written in TypeScript |
-| Video | FFmpeg.wasm (loaded on demand) |
-| Documents & PDF | SheetJS, mammoth, docx, marked, turndown, jszip, pdf-lib, pdf.js, jsPDF |
-| Backend | Supabase (Postgres, Auth, Storage), Drizzle ORM, Zod |
-| Platform | Upstash Redis rate limiting, Sentry error tracking (both optional) |
-| Tooling | pnpm, ESLint 10, Prettier, Vitest, Playwright, Lighthouse CI |
+| Layer           | Technology                                                                                       |
+| :-------------- | :----------------------------------------------------------------------------------------------- |
+| Framework       | Next.js 16 (App Router, Server Actions, React Server Components), React 19                       |
+| Language        | TypeScript (strict)                                                                              |
+| Styling         | Tailwind CSS 4, CSS custom properties, `light-dark()` theming                                    |
+| Image engine    | Canvas API; Lanczos, Gaussian unsharp mask, BMP encoder and size optimizer written in TypeScript |
+| Video           | FFmpeg.wasm (loaded on demand)                                                                   |
+| Documents & PDF | SheetJS, mammoth, docx, marked, turndown, jszip, pdf-lib, pdf.js, jsPDF                          |
+| Backend         | Supabase (Postgres, Auth, Storage), Drizzle ORM, Zod                                             |
+| Platform        | Upstash Redis rate limiting, Sentry error tracking (both optional)                               |
+| Tooling         | pnpm, ESLint 10, Prettier, Vitest, Playwright, Lighthouse CI                                     |
 
 ## Project structure
 
@@ -273,16 +273,16 @@ pnpm dev                     # → http://localhost:3000
 
 ### Configuration
 
-| Variable | Required | Purpose |
-| :--- | :---: | :--- |
-| `NEXT_PUBLIC_SUPABASE_URL` | for accounts | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | for accounts | Public anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | for accounts | Server-only key. Never expose it to the client. |
-| `DATABASE_URL` / `DIRECT_URL` | for accounts | Pooled runtime connection / direct connection for migrations |
-| `NEXT_PUBLIC_SITE_URL` | yes | Public base URL, used for auth redirects, canonical URLs, the sitemap and social cards. For SEO URLs it falls back to Netlify's `URL` or Vercel's `VERCEL_PROJECT_PRODUCTION_URL` when unset |
-| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` / `NEXT_PUBLIC_BING_SITE_VERIFICATION` | no | Search Console and Bing Webmaster Tools verification tokens |
-| `UPSTASH_REDIS_REST_URL` / `_TOKEN` | no | Distributed rate limiting. Falls back to an in-memory limiter. |
-| `NEXT_PUBLIC_SENTRY_DSN` | no | Error tracking. Add `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` for source maps. |
+| Variable                                                                      |   Required   | Purpose                                                                                                                                                                                      |
+| :---------------------------------------------------------------------------- | :----------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`                                                    | for accounts | Supabase project URL                                                                                                                                                                         |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`                                               | for accounts | Public anon key                                                                                                                                                                              |
+| `SUPABASE_SERVICE_ROLE_KEY`                                                   | for accounts | Server-only key. Never expose it to the client.                                                                                                                                              |
+| `DATABASE_URL` / `DIRECT_URL`                                                 | for accounts | Pooled runtime connection / direct connection for migrations                                                                                                                                 |
+| `NEXT_PUBLIC_SITE_URL`                                                        |     yes      | Public base URL, used for auth redirects, canonical URLs, the sitemap and social cards. For SEO URLs it falls back to Netlify's `URL` or Vercel's `VERCEL_PROJECT_PRODUCTION_URL` when unset |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` / `NEXT_PUBLIC_BING_SITE_VERIFICATION` |      no      | Search Console and Bing Webmaster Tools verification tokens                                                                                                                                  |
+| `UPSTASH_REDIS_REST_URL` / `_TOKEN`                                           |      no      | Distributed rate limiting. Falls back to an in-memory limiter.                                                                                                                               |
+| `NEXT_PUBLIC_SENTRY_DSN`                                                      |      no      | Error tracking. Add `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` for source maps.                                                                                                  |
 
 ### Database setup (optional)
 
@@ -309,11 +309,11 @@ images at build time, so redeploy after changing it. Then submit
 
 ## Quality
 
-| Command | What it runs |
-| :--- | :--- |
-| `pnpm test` | 161 Vitest unit tests covering the engines, server actions, document conversions and SEO invariants |
+| Command         | What it runs                                                                                              |
+| :-------------- | :-------------------------------------------------------------------------------------------------------- |
+| `pnpm test`     | 161 Vitest unit tests covering the engines, server actions, document conversions and SEO invariants       |
 | `pnpm test:e2e` | 45 Playwright tests in real Chromium against real sample files, covering every tool and the landing pages |
-| `pnpm verify` | Typecheck → lint → unit tests → production build |
+| `pnpm verify`   | Typecheck → lint → unit tests → production build                                                          |
 
 Every push and pull request goes through these continuous integration gates:
 

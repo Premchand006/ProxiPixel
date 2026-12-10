@@ -40,14 +40,17 @@ export function DocumentStudio() {
   useEffect(() => {
     return () => {
       setItems((prev) => {
-        for (const it of prev) if (it.result) URL.revokeObjectURL(it.result.url);
+        for (const it of prev)
+          if (it.result) URL.revokeObjectURL(it.result.url);
         return prev;
       });
     };
   }, []);
 
   const update = useCallback((id: number, patch: Partial<DocItem>) => {
-    setItems((prev) => prev.map((it) => (it.id === id ? { ...it, ...patch } : it)));
+    setItems((prev) =>
+      prev.map((it) => (it.id === id ? { ...it, ...patch } : it)),
+    );
   }, []);
 
   const addFiles = useCallback((list: FileList | File[]) => {
@@ -97,7 +100,8 @@ export function DocumentStudio() {
 
   const runAll = useCallback(async () => {
     const ready = items.filter(
-      (it) => it.src && FORMATS[it.src].canRead && it.src !== target && !it.result,
+      (it) =>
+        it.src && FORMATS[it.src].canRead && it.src !== target && !it.result,
     );
     if (!ready.length) return;
     setBusy(true);
@@ -177,13 +181,23 @@ export function DocumentStudio() {
           conversion runs locally and nothing is uploaded
         </p>
         <div className="formats">
-          {["DOCX", "ODT", "RTF", "PDF", "HTML", "MD", "TXT", "PPTX", "XLSX", "CSV", "ODS"].map(
-            (f) => (
-              <span className="fmt" key={f}>
-                {f}
-              </span>
-            ),
-          )}
+          {[
+            "DOCX",
+            "ODT",
+            "RTF",
+            "PDF",
+            "HTML",
+            "MD",
+            "TXT",
+            "PPTX",
+            "XLSX",
+            "CSV",
+            "ODS",
+          ].map((f) => (
+            <span className="fmt" key={f}>
+              {f}
+            </span>
+          ))}
         </div>
         <input
           ref={inputRef}
@@ -228,7 +242,8 @@ export function DocumentStudio() {
       {items.length > 0 && (
         <div className="bar">
           <h3>
-            <span>{items.length}</span> file{items.length === 1 ? "" : "s"} loaded
+            <span>{items.length}</span> file{items.length === 1 ? "" : "s"}{" "}
+            loaded
           </h3>
           <div className="barbtns">
             <button type="button" className="ghost" onClick={clearAll}>
@@ -239,7 +254,9 @@ export function DocumentStudio() {
       )}
 
       {items.length === 0 ? (
-        <div className="empty">No files yet. Add some above to get started.</div>
+        <div className="empty">
+          No files yet. Add some above to get started.
+        </div>
       ) : (
         <div className="doclist">
           {items.map((it) => (
@@ -249,7 +266,9 @@ export function DocumentStudio() {
                   {it.file.name}
                 </div>
                 <div className="stats">
-                  <span className="pill">{it.src ? FORMATS[it.src].label : "-"}</span>{" "}
+                  <span className="pill">
+                    {it.src ? FORMATS[it.src].label : "-"}
+                  </span>{" "}
                   · <b>{formatBytes(it.size)}</b>
                   {it.result && (
                     <>
@@ -259,7 +278,9 @@ export function DocumentStudio() {
                     </>
                   )}
                 </div>
-                {it.status && <div className={`status ${it.statusKind}`}>{it.status}</div>}
+                {it.status && (
+                  <div className={`status ${it.statusKind}`}>{it.status}</div>
+                )}
                 {!it.status && it.src === target && (
                   <div className="status">Already {FORMATS[target].label}</div>
                 )}
@@ -267,7 +288,11 @@ export function DocumentStudio() {
 
               <div className="docctl">
                 {it.result && (
-                  <a className="dl" href={it.result.url} download={it.result.name}>
+                  <a
+                    className="dl"
+                    href={it.result.url}
+                    download={it.result.name}
+                  >
                     Download
                   </a>
                 )}

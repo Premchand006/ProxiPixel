@@ -34,7 +34,11 @@ async function convert(
   const src = detectFormat(name)!;
   const { blob } = await convertDocument(file(content, name), src, dst);
   const ab = await blob.arrayBuffer();
-  return { text: new TextDecoder().decode(ab), bytes: new Uint8Array(ab), blob };
+  return {
+    text: new TextDecoder().decode(ab),
+    bytes: new Uint8Array(ab),
+    blob,
+  };
 }
 const isZip = (b: Uint8Array) => b[0] === 0x50 && b[1] === 0x4b; // "PK"
 
@@ -51,20 +55,32 @@ describe("formats registry", () => {
 
 describe("text & markup conversions", () => {
   it("md → html renders headings and emphasis", async () => {
-    const { text } = await convert("# Title\n\nHello **bold** text.", "a.md", "html");
+    const { text } = await convert(
+      "# Title\n\nHello **bold** text.",
+      "a.md",
+      "html",
+    );
     expect(text).toContain("<h1");
     expect(text.toLowerCase()).toContain("title");
     expect(text).toMatch(/<strong>bold<\/strong>/i);
   });
 
   it("html → md round-trips structure", async () => {
-    const { text } = await convert("<h1>Title</h1><p>Hi <em>there</em></p>", "a.html", "md");
+    const { text } = await convert(
+      "<h1>Title</h1><p>Hi <em>there</em></p>",
+      "a.html",
+      "md",
+    );
     expect(text).toContain("# Title");
     expect(text).toMatch(/_there_|\*there\*/);
   });
 
   it("html → txt strips tags but keeps text", async () => {
-    const { text } = await convert("<h1>Big</h1><p>line one</p><p>line two</p>", "a.html", "txt");
+    const { text } = await convert(
+      "<h1>Big</h1><p>line one</p><p>line two</p>",
+      "a.html",
+      "txt",
+    );
     expect(text).toContain("Big");
     expect(text).toContain("line one");
     expect(text).not.toContain("<");
@@ -133,7 +149,11 @@ describe("PDF conversions", () => {
 
 describe("office document writers", () => {
   it("md → docx produces a valid (zip) Word file", async () => {
-    const { bytes, blob } = await convert("# Heading\n\nA paragraph.", "a.md", "docx");
+    const { bytes, blob } = await convert(
+      "# Heading\n\nA paragraph.",
+      "a.md",
+      "docx",
+    );
     expect(isZip(bytes)).toBe(true);
     expect(blob.type).toContain("wordprocessingml");
     expect(bytes.length).toBeGreaterThan(200);

@@ -11,3 +11,4 @@ index.html
 db/policies.sql
 lib/engine/watermark/vendor
 watermark-remover
+/db/migrations/

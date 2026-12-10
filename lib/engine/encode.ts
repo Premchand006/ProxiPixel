@@ -96,9 +96,8 @@ export function encodeBMP(img: RawImage): Uint8Array<ArrayBuffer> {
 
 /** GIF (256-color, quantized) via the `gifenc` module (code-split on first use). */
 export async function encodeGIF(canvas: Canvas): Promise<Blob> {
-  const { GIFEncoder, quantize, applyPalette } = (await import(
-    "gifenc"
-  )) as unknown as GifencModule;
+  const { GIFEncoder, quantize, applyPalette } =
+    (await import("gifenc")) as unknown as GifencModule;
   const { data, width, height } = getImageDataOf(canvas);
   const palette = quantize(data, 256);
   const index = applyPalette(data, palette);

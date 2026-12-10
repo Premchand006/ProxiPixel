@@ -79,7 +79,10 @@ export function LoginForm({ initialError = "" }: { initialError?: string }) {
 
       <div className="authdiv">or</div>
 
-      <button className="ghost authgoogle" onClick={() => void signInWithGoogle()}>
+      <button
+        className="ghost authgoogle"
+        onClick={() => void signInWithGoogle()}
+      >
         Continue with Google
       </button>
 

@@ -2,11 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { getDb } from "./db";
-import {
-  insertJobRow,
-  selectJobsForUser,
-  type JobRecord,
-} from "./queries";
+import { insertJobRow, selectJobsForUser, type JobRecord } from "./queries";
 import { buildJobRow, jobInputSchema } from "./validation";
 import { allow } from "./rate-limit";
 

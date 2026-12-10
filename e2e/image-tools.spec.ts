@@ -22,7 +22,12 @@ test("upscale: scales, methods and output formats", async ({ page }) => {
   await selectTab(page, "upscale");
   await addImage(page, "sample.png");
 
-  const combos: Array<{ scale: string; method?: string; width?: number; fmt: string }> = [
+  const combos: Array<{
+    scale: string;
+    method?: string;
+    width?: number;
+    fmt: string;
+  }> = [
     { scale: "2", fmt: "png" },
     { scale: "4k", fmt: "jpeg" },
     { scale: "custom", width: 240, fmt: "webp" },
@@ -36,14 +41,18 @@ test("upscale: scales, methods and output formats", async ({ page }) => {
     await page.selectOption("#upFmt", c.fmt);
     await page.locator("#run").click();
     const label = `${c.scale}${c.method ? "/" + c.method : ""}→${c.fmt}`;
-    rows.push(await runAndCollect(page, label, EXT[c.fmt], { expectType: MIME[c.fmt] }));
+    rows.push(
+      await runAndCollect(page, label, EXT[c.fmt], { expectType: MIME[c.fmt] }),
+    );
   }
   // The upscale result card reports a dimension change.
   await expect(page.locator(".card .delta.up")).toBeVisible();
   reportAndAssert("upscale", rows);
 });
 
-test("optimize: quality, target-size and width-cap branches", async ({ page }) => {
+test("optimize: quality, target-size and width-cap branches", async ({
+  page,
+}) => {
   test.setTimeout(180_000);
   await gotoApp(page);
   await selectTab(page, "optimize");
@@ -58,31 +67,43 @@ test("optimize: quality, target-size and width-cap branches", async ({ page }) =
   await page.fill("#opQ", "75").catch(() => {}); // range input: fill may noop
   await page.selectOption("#opFmt", "webp");
   await page.locator("#run").click();
-  rows.push(await runAndCollect(page, "quality→webp", EXT.webp, { expectType: MIME.webp }));
+  rows.push(
+    await runAndCollect(page, "quality→webp", EXT.webp, {
+      expectType: MIME.webp,
+    }),
+  );
 
   // Size mode (binary search) → jpeg under the cap.
   await setMode("size");
   await page.fill("#opSize", "20");
   await page.selectOption("#opFmt", "jpeg");
   await page.locator("#run").click();
-  rows.push(await runAndCollect(page, "size→jpeg", EXT.jpeg, { expectType: MIME.jpeg }));
+  rows.push(
+    await runAndCollect(page, "size→jpeg", EXT.jpeg, { expectType: MIME.jpeg }),
+  );
 
   // Size mode but a lossless format (encodes once, ignores the cap).
   await page.selectOption("#opFmt", "png");
   await page.locator("#run").click();
-  rows.push(await runAndCollect(page, "size→png", EXT.png, { expectType: MIME.png }));
+  rows.push(
+    await runAndCollect(page, "size→png", EXT.png, { expectType: MIME.png }),
+  );
 
   // Width cap → tiff (lossless; AVIF encode isn't available in this browser).
   await setMode("quality");
   await page.fill("#opMaxW", "48");
   await page.selectOption("#opFmt", "tiff");
   await page.locator("#run").click();
-  rows.push(await runAndCollect(page, "maxW→tiff", EXT.tiff, { expectType: MIME.tiff }));
+  rows.push(
+    await runAndCollect(page, "maxW→tiff", EXT.tiff, { expectType: MIME.tiff }),
+  );
 
   reportAndAssert("optimize", rows);
 });
 
-test("watermark: reconstructs a bottom-right Gemini-style stamp", async ({ page }) => {
+test("watermark: reconstructs a bottom-right Gemini-style stamp", async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   await gotoApp(page);
   await selectTab(page, "watermark");
@@ -90,7 +111,11 @@ test("watermark: reconstructs a bottom-right Gemini-style stamp", async ({ page 
 
   await page.selectOption("#wmFmt", "png");
   await page.locator("#run").click();
-  const res = await runAndCollect(page, "watermark→png", EXT.png, { expectType: MIME.png });
-  await expect(page.locator(".card .delta.good")).toContainText(/watermark removed/i);
+  const res = await runAndCollect(page, "watermark→png", EXT.png, {
+    expectType: MIME.png,
+  });
+  await expect(page.locator(".card .delta.good")).toContainText(
+    /watermark removed/i,
+  );
   reportAndAssert("watermark", [res]);
 });

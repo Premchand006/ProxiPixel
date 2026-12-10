@@ -47,20 +47,34 @@ function encodeBMP(rgb, w, h) {
   let p = 0;
   buf.write("BM", p);
   p = 2;
-  buf.writeUInt32LE(size, p); p += 4;
-  buf.writeUInt32LE(0, p); p += 4;
-  buf.writeUInt32LE(54, p); p += 4;
-  buf.writeUInt32LE(40, p); p += 4;
-  buf.writeInt32LE(w, p); p += 4;
-  buf.writeInt32LE(h, p); p += 4;
-  buf.writeUInt16LE(1, p); p += 2;
-  buf.writeUInt16LE(24, p); p += 2;
-  buf.writeUInt32LE(0, p); p += 4;
-  buf.writeUInt32LE(pix, p); p += 4;
-  buf.writeInt32LE(2835, p); p += 4;
-  buf.writeInt32LE(2835, p); p += 4;
-  buf.writeUInt32LE(0, p); p += 4;
-  buf.writeUInt32LE(0, p); p += 4;
+  buf.writeUInt32LE(size, p);
+  p += 4;
+  buf.writeUInt32LE(0, p);
+  p += 4;
+  buf.writeUInt32LE(54, p);
+  p += 4;
+  buf.writeUInt32LE(40, p);
+  p += 4;
+  buf.writeInt32LE(w, p);
+  p += 4;
+  buf.writeInt32LE(h, p);
+  p += 4;
+  buf.writeUInt16LE(1, p);
+  p += 2;
+  buf.writeUInt16LE(24, p);
+  p += 2;
+  buf.writeUInt32LE(0, p);
+  p += 4;
+  buf.writeUInt32LE(pix, p);
+  p += 4;
+  buf.writeInt32LE(2835, p);
+  p += 4;
+  buf.writeInt32LE(2835, p);
+  p += 4;
+  buf.writeUInt32LE(0, p);
+  p += 4;
+  buf.writeUInt32LE(0, p);
+  p += 4;
   for (let y = 0; y < h; y++) {
     const sy = h - 1 - y;
     let off = 54 + y * rowSize;
@@ -119,7 +133,9 @@ async function main() {
         wm[i] = wm[i + 1] = wm[i + 2] = v;
       }
     }
-    const buf = await sharp(wm, { raw: { width: w, height: h, channels: 3 } }).png().toBuffer();
+    const buf = await sharp(wm, { raw: { width: w, height: h, channels: 3 } })
+      .png()
+      .toBuffer();
     writeFileSync(out("sample_wm.png"), buf);
     made.push("sample_wm.png");
   }
@@ -137,7 +153,10 @@ async function main() {
     out("sample.html"),
     "<!doctype html><html><head><meta charset=utf-8><title>Fixture</title></head><body><h1>Title</h1><p>A <b>bold</b> paragraph.</p><ul><li>one</li><li>two</li></ul></body></html>\n",
   );
-  writeFileSync(out("sample.csv"), "name,qty,price\nApples,5,1.20\nPears,3,0.90\nLimes,12,0.30\n");
+  writeFileSync(
+    out("sample.csv"),
+    "name,qty,price\nApples,5,1.20\nPears,3,0.90\nLimes,12,0.30\n",
+  );
   writeFileSync(
     out("sample.rtf"),
     "{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Calibri;}}\\f0\\fs24 Fixture title\\par A bold {\\b word} and an italic {\\i word}.\\par Third line.\\par}",
@@ -149,9 +168,24 @@ async function main() {
     sections: [
       {
         children: [
-          new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Fixture Title")] }),
-          new Paragraph({ children: [new TextRun("A paragraph with "), new TextRun({ text: "bold", bold: true }), new TextRun(" and "), new TextRun({ text: "italic", italics: true }), new TextRun(" text.")] }),
-          new Paragraph({ children: [new TextRun("Second paragraph of the fixture document.")] }),
+          new Paragraph({
+            heading: HeadingLevel.HEADING_1,
+            children: [new TextRun("Fixture Title")],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun("A paragraph with "),
+              new TextRun({ text: "bold", bold: true }),
+              new TextRun(" and "),
+              new TextRun({ text: "italic", italics: true }),
+              new TextRun(" text."),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun("Second paragraph of the fixture document."),
+            ],
+          }),
         ],
       },
     ],
@@ -166,8 +200,14 @@ async function main() {
     ["Limes", 12, 0.3],
   ]);
   XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
-  writeFileSync(out("sample.xlsx"), XLSX.write(wb, { bookType: "xlsx", type: "buffer" }));
-  writeFileSync(out("sample.ods"), XLSX.write(wb, { bookType: "ods", type: "buffer" }));
+  writeFileSync(
+    out("sample.xlsx"),
+    XLSX.write(wb, { bookType: "xlsx", type: "buffer" }),
+  );
+  writeFileSync(
+    out("sample.ods"),
+    XLSX.write(wb, { bookType: "ods", type: "buffer" }),
+  );
   made.push("sample.docx/xlsx/ods");
 
   // ---- ODT (text), shaped to match odtToHtml() in lib/docs/convert.ts ----
@@ -187,10 +227,15 @@ async function main() {
     '<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>' +
     "</manifest:manifest>";
   const odt = new JSZip();
-  odt.file("mimetype", "application/vnd.oasis.opendocument.text", { compression: "STORE" });
+  odt.file("mimetype", "application/vnd.oasis.opendocument.text", {
+    compression: "STORE",
+  });
   odt.file("content.xml", odtContent);
   odt.file("META-INF/manifest.xml", odtManifest);
-  writeFileSync(out("sample.odt"), await odt.generateAsync({ type: "nodebuffer" }));
+  writeFileSync(
+    out("sample.odt"),
+    await odt.generateAsync({ type: "nodebuffer" }),
+  );
 
   // ---- PPTX, shaped to match pptxToHtml() (reads ppt/slides/slideN.xml a:t) ----
   const slide = (lines) =>
@@ -200,7 +245,9 @@ async function main() {
     lines
       .map(
         (t) =>
-          "<p:sp><p:txBody><a:p><a:r><a:t>" + t + "</a:t></a:r></a:p></p:txBody></p:sp>",
+          "<p:sp><p:txBody><a:p><a:r><a:t>" +
+          t +
+          "</a:t></a:r></a:p></p:txBody></p:sp>",
       )
       .join("") +
     "</p:spTree></p:cSld></p:sld>";
@@ -209,9 +256,15 @@ async function main() {
     "[Content_Types].xml",
     '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/></Types>',
   );
-  pptx.file("ppt/slides/slide1.xml", slide(["Fixture Slide One", "Bullet text"]));
+  pptx.file(
+    "ppt/slides/slide1.xml",
+    slide(["Fixture Slide One", "Bullet text"]),
+  );
   pptx.file("ppt/slides/slide2.xml", slide(["Second Slide"]));
-  writeFileSync(out("sample.pptx"), await pptx.generateAsync({ type: "nodebuffer" }));
+  writeFileSync(
+    out("sample.pptx"),
+    await pptx.generateAsync({ type: "nodebuffer" }),
+  );
   made.push("sample.odt/pptx");
 
   // ---- PDF: minimal but valid 1-page doc with text + a filled rectangle ----
@@ -238,7 +291,8 @@ function buildPdf() {
   });
   const xrefPos = pdf.length;
   pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
-  for (const off of offsets) pdf += `${String(off).padStart(10, "0")} 00000 n \n`;
+  for (const off of offsets)
+    pdf += `${String(off).padStart(10, "0")} 00000 n \n`;
   pdf += `trailer\n<</Size ${objs.length + 1}/Root 1 0 R>>\nstartxref\n${xrefPos}\n%%EOF`;
   return Buffer.from(pdf, "latin1");
 }

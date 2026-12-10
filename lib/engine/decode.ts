@@ -80,7 +80,12 @@ async function decodeHeic(file: File): Promise<Canvas> {
 export async function decodeFile(file: File): Promise<Canvas> {
   const ext = (file.name.split(".").pop() || "").toLowerCase();
   const t = file.type;
-  if (ext === "heic" || ext === "heif" || t === "image/heic" || t === "image/heif") {
+  if (
+    ext === "heic" ||
+    ext === "heif" ||
+    t === "image/heic" ||
+    t === "image/heif"
+  ) {
     return decodeHeic(file);
   }
   if (ext === "tif" || ext === "tiff" || t === "image/tiff") {

@@ -8,7 +8,9 @@ import { readFile } from "node:fs/promises";
 async function gotoDocs(page: Page): Promise<void> {
   await page.goto("/");
   await page.getByRole("tab", { name: "Documents" }).click();
-  await expect(page.getByRole("heading", { name: /Drop documents/i })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Drop documents/i }),
+  ).toBeVisible();
 }
 
 interface Upload {
@@ -18,25 +20,38 @@ interface Upload {
 }
 
 /** Upload one file, pick the global target, convert, and return the downloaded bytes. */
-async function convertOnce(page: Page, file: Upload, target: string): Promise<Buffer> {
+async function convertOnce(
+  page: Page,
+  file: Upload,
+  target: string,
+): Promise<Buffer> {
   await page.locator('input[type="file"]').setInputFiles(file);
   await page.selectOption("#docFmt", target);
   await page.getByRole("button", { name: "Convert all", exact: true }).click();
   const row = page.locator(".docrow").last();
   const link = row.getByRole("link", { name: "Download" });
   await expect(link).toBeVisible({ timeout: 30_000 });
-  const [download] = await Promise.all([page.waitForEvent("download"), link.click()]);
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    link.click(),
+  ]);
   const path = await download.path();
   return readFile(path);
 }
 
 const isZip = (b: Buffer): boolean => b[0] === 0x50 && b[1] === 0x4b;
 
-test("md → docx → txt round-trips (docx write + mammoth read)", async ({ page }) => {
+test("md → docx → txt round-trips (docx write + mammoth read)", async ({
+  page,
+}) => {
   await gotoDocs(page);
   const docx = await convertOnce(
     page,
-    { name: "a.md", mimeType: "text/markdown", buffer: Buffer.from("# Hello Heading\n\nA body paragraph here.") },
+    {
+      name: "a.md",
+      mimeType: "text/markdown",
+      buffer: Buffer.from("# Hello Heading\n\nA body paragraph here."),
+    },
     "docx",
   );
   expect(isZip(docx)).toBe(true);
@@ -46,7 +61,8 @@ test("md → docx → txt round-trips (docx write + mammoth read)", async ({ pag
     page,
     {
       name: "a.docx",
-      mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      mimeType:
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
       buffer: docx,
     },
     "txt",
@@ -56,11 +72,17 @@ test("md → docx → txt round-trips (docx write + mammoth read)", async ({ pag
   expect(text).toContain("A body paragraph here");
 });
 
-test("md → odt → txt round-trips (odt write + custom reader)", async ({ page }) => {
+test("md → odt → txt round-trips (odt write + custom reader)", async ({
+  page,
+}) => {
   await gotoDocs(page);
   const odt = await convertOnce(
     page,
-    { name: "b.md", mimeType: "text/markdown", buffer: Buffer.from("# Title One\n\nOpenDocument body text.") },
+    {
+      name: "b.md",
+      mimeType: "text/markdown",
+      buffer: Buffer.from("# Title One\n\nOpenDocument body text."),
+    },
     "odt",
   );
   expect(isZip(odt)).toBe(true);
@@ -68,7 +90,11 @@ test("md → odt → txt round-trips (odt write + custom reader)", async ({ page
   await page.getByRole("button", { name: "Clear" }).click();
   const txt = await convertOnce(
     page,
-    { name: "b.odt", mimeType: "application/vnd.oasis.opendocument.text", buffer: odt },
+    {
+      name: "b.odt",
+      mimeType: "application/vnd.oasis.opendocument.text",
+      buffer: odt,
+    },
     "txt",
   );
   const text = txt.toString("utf8");
@@ -80,7 +106,11 @@ test("csv ↔ xlsx round-trips the data (SheetJS)", async ({ page }) => {
   await gotoDocs(page);
   const xlsx = await convertOnce(
     page,
-    { name: "c.csv", mimeType: "text/csv", buffer: Buffer.from("name,age\nAda,36\nGrace,45") },
+    {
+      name: "c.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("name,age\nAda,36\nGrace,45"),
+    },
     "xlsx",
   );
   expect(isZip(xlsx)).toBe(true);
@@ -90,7 +120,8 @@ test("csv ↔ xlsx round-trips the data (SheetJS)", async ({ page }) => {
     page,
     {
       name: "c.xlsx",
-      mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      mimeType:
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       buffer: xlsx,
     },
     "csv",

@@ -59,7 +59,12 @@ export function WatermarkPanel() {
 
       <div className="field">
         <label>Detection</label>
-        <div className="seg" id="wmAdaptive" role="group" aria-label="Detection">
+        <div
+          className="seg"
+          id="wmAdaptive"
+          role="group"
+          aria-label="Detection"
+        >
           {ADAPTIVE.map((a) => (
             <button
               key={a.v}
@@ -77,8 +82,9 @@ export function WatermarkPanel() {
       <RunButton />
       <div className="hint" id="wmHint">
         Removes Gemini&rsquo;s visible bottom-right watermark with exact reverse
-        alpha blending, which is lossless on supported sizes. PNG keeps the result
-        pixel-perfect; pick a lossy format only if you need a smaller file.
+        alpha blending, which is lossless on supported sizes. PNG keeps the
+        result pixel-perfect; pick a lossy format only if you need a smaller
+        file.
       </div>
     </>
   );

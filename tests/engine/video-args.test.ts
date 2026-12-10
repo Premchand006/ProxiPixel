@@ -26,10 +26,22 @@ describe("computeCrf", () => {
 describe("buildVideoArgs", () => {
   it("MP4 defaults: H.264 + AAC, no filters", () => {
     expect(buildVideoArgs("in.mp4", "out.mp4", base)).toEqual([
-      "-i", "in.mp4",
-      "-c:v", "libx264", "-preset", "veryfast", "-crf", "24",
-      "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-      "-c:a", "aac", "-b:a", "128k",
+      "-i",
+      "in.mp4",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "veryfast",
+      "-crf",
+      "24",
+      "-pix_fmt",
+      "yuv420p",
+      "-movflags",
+      "+faststart",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "128k",
       "out.mp4",
     ]);
   });
@@ -44,9 +56,18 @@ describe("buildVideoArgs", () => {
       mute: true,
     };
     expect(buildVideoArgs("in.webm", "out.webm", o)).toEqual([
-      "-i", "in.webm",
-      "-vf", "scale='min(1280,iw)':-2:flags=lanczos,fps=30",
-      "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "26", "-row-mt", "1",
+      "-i",
+      "in.webm",
+      "-vf",
+      "scale='min(1280,iw)':-2:flags=lanczos,fps=30",
+      "-c:v",
+      "libvpx-vp9",
+      "-b:v",
+      "0",
+      "-crf",
+      "26",
+      "-row-mt",
+      "1",
       "-an",
       "out.webm",
     ]);
@@ -55,10 +76,12 @@ describe("buildVideoArgs", () => {
   it("GIF: prepends fps=15, default 640 scale, palettegen/paletteuse", () => {
     const o: VideoOptions = { ...base, fmt: "gif" };
     expect(buildVideoArgs("in.mov", "out.gif", o)).toEqual([
-      "-i", "in.mov",
+      "-i",
+      "in.mov",
       "-vf",
       "fps=15,scale='min(640,iw)':-1:flags=lanczos,split[s0][s1];[s0]palettegen=stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3",
-      "-loop", "0",
+      "-loop",
+      "0",
       "out.gif",
     ]);
   });
@@ -73,14 +96,28 @@ describe("buildVideoArgs", () => {
       end: 7.5,
     };
     expect(buildVideoArgs("in.mp4", "out.mp4", o)).toEqual([
-      "-ss", "2",
-      "-i", "in.mp4",
-      "-t", "5.500",
+      "-ss",
+      "2",
+      "-i",
+      "in.mp4",
+      "-t",
+      "5.500",
       "-vf",
       "crop='min(iw,ih*1.7778)':'min(ih,iw/1.7778)',scale='min(1920,iw)':-2:flags=lanczos",
-      "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-      "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-      "-c:a", "aac", "-b:a", "128k",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "veryfast",
+      "-crf",
+      "21",
+      "-pix_fmt",
+      "yuv420p",
+      "-movflags",
+      "+faststart",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "128k",
       "out.mp4",
     ]);
   });
@@ -88,9 +125,18 @@ describe("buildVideoArgs", () => {
   it("MP4 muted at max quality: crf 18 + -an", () => {
     const o: VideoOptions = { ...base, q: 100, mute: true };
     expect(buildVideoArgs("in.mp4", "out.mp4", o)).toEqual([
-      "-i", "in.mp4",
-      "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
-      "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+      "-i",
+      "in.mp4",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "veryfast",
+      "-crf",
+      "18",
+      "-pix_fmt",
+      "yuv420p",
+      "-movflags",
+      "+faststart",
       "-an",
       "out.mp4",
     ]);
