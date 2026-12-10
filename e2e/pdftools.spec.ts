@@ -10,7 +10,9 @@ import { readFile } from "node:fs/promises";
 async function gotoPdfTools(page: Page): Promise<void> {
   await page.goto("/");
   await page.getByRole("tab", { name: "PDF tools" }).click();
-  await expect(page.getByRole("button", { name: "Merge PDF", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Merge PDF", exact: true }),
+  ).toBeVisible();
 }
 
 async function selectOp(page: Page, label: string): Promise<void> {
@@ -27,7 +29,10 @@ async function fixturePdfBytes(pages: number): Promise<Buffer> {
   return Buffer.from(await doc.save());
 }
 
-async function download(page: Page, link = page.locator("a.dl").first()): Promise<Buffer> {
+async function download(
+  page: Page,
+  link = page.locator("a.dl").first(),
+): Promise<Buffer> {
   await expect(link).toBeVisible({ timeout: 30_000 });
   const [dl] = await Promise.all([page.waitForEvent("download"), link.click()]);
   const path = await dl.path();
@@ -78,7 +83,9 @@ test("remove pages drops just the listed pages", async ({ page }) => {
   expect(doc.getPageCount()).toBe(3);
 });
 
-test("an invalid page range surfaces an inline error, not a crash", async ({ page }) => {
+test("an invalid page range surfaces an inline error, not a crash", async ({
+  page,
+}) => {
   await gotoPdfTools(page);
   await selectOp(page, "Extract pages");
   await page.locator('input[type="file"]').setInputFiles({

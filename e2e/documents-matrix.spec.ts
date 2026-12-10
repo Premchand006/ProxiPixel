@@ -1,5 +1,10 @@
 import { test, expect, type Page } from "@playwright/test";
-import { fx, runAndCollect, reportAndAssert, type ComboResult } from "./helpers";
+import {
+  fx,
+  runAndCollect,
+  reportAndAssert,
+  type ComboResult,
+} from "./helpers";
 
 /**
  * Every Documents cross-conversion the UI offers. Documents uses one global
@@ -8,12 +13,26 @@ import { fx, runAndCollect, reportAndAssert, type ComboResult } from "./helpers"
  * sheet⇄sheet, and the cross-family bridges), skipping the source's own
  * format, which the UI marks "Already X" and won't run.
  */
-const SOURCES = ["txt", "md", "html", "rtf", "docx", "odt", "pdf", "pptx", "csv", "xlsx", "ods"];
+const SOURCES = [
+  "txt",
+  "md",
+  "html",
+  "rtf",
+  "docx",
+  "odt",
+  "pdf",
+  "pptx",
+  "csv",
+  "xlsx",
+  "ods",
+];
 
 async function gotoDocs(page: Page): Promise<void> {
   await page.goto("/");
   await page.locator("#tab-documents").click();
-  await expect(page.getByRole("heading", { name: /Drop documents/i })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Drop documents/i }),
+  ).toBeVisible();
 }
 
 for (const src of SOURCES) {
@@ -31,7 +50,9 @@ for (const src of SOURCES) {
     for (const target of targets) {
       if (target === src) continue; // the UI marks this "Already X" and disables the run
       await page.selectOption("#docFmt", target);
-      await page.getByRole("button", { name: "Convert all", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Convert all", exact: true })
+        .click();
       rows.push(
         await runAndCollect(page, `${src}→${target}`, target, {
           scope: row,

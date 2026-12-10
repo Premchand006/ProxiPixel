@@ -47,10 +47,7 @@ const MIME: Partial<Record<DocFormat, string>> = {
 };
 
 const escapeHtml = (s: string): string =>
-  s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 const escapeXml = escapeHtml;
 
@@ -97,16 +94,24 @@ function emit(node: Node, blocks: Block[]): void {
   if (node.nodeType !== 1) return;
   const el = node as Element;
   const tag = el.tagName.toLowerCase();
-  if (/^h[1-6]$/.test(tag)) blocks.push({ type: tag as Block["type"], runs: inlineRuns(el) });
+  if (/^h[1-6]$/.test(tag))
+    blocks.push({ type: tag as Block["type"], runs: inlineRuns(el) });
   else if (tag === "p" || tag === "div" || tag === "blockquote")
     blocks.push({ type: "p", runs: inlineRuns(el) });
-  else if (tag === "pre") blocks.push({ type: "pre", runs: [{ text: el.textContent ?? "" }] });
+  else if (tag === "pre")
+    blocks.push({ type: "pre", runs: [{ text: el.textContent ?? "" }] });
   else if (tag === "ul" || tag === "ol") {
     for (const li of Array.from(el.children))
       if (li.tagName.toLowerCase() === "li")
-        blocks.push({ type: "li", ordered: tag === "ol", runs: inlineRuns(li) });
-  } else if (tag === "table") blocks.push({ type: "table", rows: tableRows(el) });
-  else if (tag !== "br") for (const ch of Array.from(el.childNodes)) emit(ch, blocks);
+        blocks.push({
+          type: "li",
+          ordered: tag === "ol",
+          runs: inlineRuns(li),
+        });
+  } else if (tag === "table")
+    blocks.push({ type: "table", rows: tableRows(el) });
+  else if (tag !== "br")
+    for (const ch of Array.from(el.childNodes)) emit(ch, blocks);
 }
 
 function parseBlocks(html: string): Block[] {
@@ -119,7 +124,8 @@ function parseBlocks(html: string): Block[] {
 function blocksToText(blocks: Block[]): string {
   return blocks
     .map((b) => {
-      if (b.type === "table") return (b.rows ?? []).map((r) => r.join("\t")).join("\n");
+      if (b.type === "table")
+        return (b.rows ?? []).map((r) => r.join("\t")).join("\n");
       const txt = (b.runs ?? []).map((r) => r.text).join("");
       return b.type === "li" ? `• ${txt}` : txt;
     })
@@ -153,20 +159,43 @@ function textToRtf(text: string): string {
 function rtfToText(rtf: string): string {
   let s = rtf;
   // Drop binary/header destinations that would otherwise leak control junk.
-  s = s.replace(/\{\\\*?\\(fonttbl|colortbl|stylesheet|info|generator|datastore)[^}]*\}/gi, "");
-  s = s.replace(/\\par[d]?\b/g, "\n").replace(/\\line\b/g, "\n").replace(/\\tab\b/g, "\t");
-  s = s.replace(/\\'([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
-  s = s.replace(/\\u(-?\d+)\??/g, (_, n) => String.fromCharCode(((+n % 65536) + 65536) % 65536));
+  s = s.replace(
+    /\{\\\*?\\(fonttbl|colortbl|stylesheet|info|generator|datastore)[^}]*\}/gi,
+    "",
+  );
+  s = s
+    .replace(/\\par[d]?\b/g, "\n")
+    .replace(/\\line\b/g, "\n")
+    .replace(/\\tab\b/g, "\t");
+  s = s.replace(/\\'([0-9a-fA-F]{2})/g, (_, h) =>
+    String.fromCharCode(parseInt(h, 16)),
+  );
+  s = s.replace(/\\u(-?\d+)\??/g, (_, n) =>
+    String.fromCharCode(((+n % 65536) + 65536) % 65536),
+  );
   s = s.replace(/\\[a-zA-Z]+-?\d* ?/g, ""); // remaining control words
   s = s.replace(/[{}]/g, "");
-  return s.replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim();
+  return s
+    .replace(/\r/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 // ------------------------------------------------------------- binary writers
 
 async function blocksToDocx(blocks: Block[]): Promise<Blob> {
   const docx = await import("docx");
-  const { Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, WidthType } = docx;
+  const {
+    Document,
+    Packer,
+    Paragraph,
+    TextRun,
+    HeadingLevel,
+    Table,
+    TableRow,
+    TableCell,
+    WidthType,
+  } = docx;
   const HEADINGS = {
     h1: HeadingLevel.HEADING_1,
     h2: HeadingLevel.HEADING_2,
@@ -183,7 +212,9 @@ async function blocksToDocx(blocks: Block[]): Promise<Blob> {
         (r) => new TextRun({ text: r.text, bold: r.bold, italics: r.italic }),
       ),
     });
-  const children: Array<InstanceType<typeof Paragraph> | InstanceType<typeof Table>> = [];
+  const children: Array<
+    InstanceType<typeof Paragraph> | InstanceType<typeof Table>
+  > = [];
   for (const b of blocks) {
     if (b.type === "table") {
       children.push(
@@ -225,7 +256,9 @@ async function blocksToOdt(blocks: Block[]): Promise<Blob> {
   const content = `<?xml version="1.0" encoding="UTF-8"?>\n<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" office:version="1.2"><office:body><office:text>${body}</office:text></office:body></office:document-content>`;
   const manifest = `<?xml version="1.0" encoding="UTF-8"?>\n<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:version="1.2" manifest:media-type="application/vnd.oasis.opendocument.text"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/></manifest:manifest>`;
   const zip = new JSZip();
-  zip.file("mimetype", "application/vnd.oasis.opendocument.text", { compression: "STORE" });
+  zip.file("mimetype", "application/vnd.oasis.opendocument.text", {
+    compression: "STORE",
+  });
   zip.file("content.xml", content);
   zip.file("META-INF/manifest.xml", manifest);
   return zip.generateAsync({ type: "blob", mimeType: MIME.odt });
@@ -262,7 +295,10 @@ async function blocksToPdf(blocks: Block[]): Promise<Blob> {
       doc.setFont("helvetica", "normal");
       doc.setFontSize(10);
       for (const row of b.rows ?? []) {
-        const lines: string[] = doc.splitTextToSize(row.join("   |   "), maxWidth);
+        const lines: string[] = doc.splitTextToSize(
+          row.join("   |   "),
+          maxWidth,
+        );
         ensureRoom(lines.length * 12);
         doc.text(lines, margin, y + 9);
         y += lines.length * 12;
@@ -306,7 +342,10 @@ async function odtToHtml(buf: ArrayBuffer): Promise<string> {
     for (const ch of Array.from(node.children)) {
       const tag = ch.tagName;
       if (tag === "text:h") {
-        const lvl = Math.min(6, Math.max(1, +(ch.getAttribute("text:outline-level") ?? "2") || 2));
+        const lvl = Math.min(
+          6,
+          Math.max(1, +(ch.getAttribute("text:outline-level") ?? "2") || 2),
+        );
         out.push(`<h${lvl}>${escapeHtml(ch.textContent ?? "")}</h${lvl}>`);
       } else if (tag === "text:p") {
         out.push(`<p>${escapeHtml(ch.textContent ?? "")}</p>`);
@@ -322,7 +361,8 @@ async function odtToHtml(buf: ArrayBuffer): Promise<string> {
 async function pptxToHtml(buf: ArrayBuffer): Promise<string> {
   const JSZip = (await import("jszip")).default;
   const zip = await JSZip.loadAsync(buf);
-  const slideNo = (n: string): number => Number(n.match(/slide(\d+)\.xml$/)?.[1] ?? 0);
+  const slideNo = (n: string): number =>
+    Number(n.match(/slide(\d+)\.xml$/)?.[1] ?? 0);
   const names = Object.keys(zip.files)
     .filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))
     .sort((a, b) => slideNo(a) - slideNo(b));
@@ -423,7 +463,11 @@ async function toWorkbook(repr: Repr): Promise<WorkBook> {
   const wb = XLSX.utils.book_new();
   if (tables.length) {
     tables.forEach((t, i) =>
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.table_to_sheet(t), `Sheet${i + 1}`),
+      XLSX.utils.book_append_sheet(
+        wb,
+        XLSX.utils.table_to_sheet(t),
+        `Sheet${i + 1}`,
+      ),
     );
   } else {
     const aoa = blocksToText(parseBlocks(repr.html))
@@ -448,7 +492,10 @@ async function writeSheet(wb: WorkBook, dst: DocFormat): Promise<Blob> {
     const str = XLSX.write(wb, { bookType: "csv", type: "string" }) as string;
     return new Blob([str], { type: MIME.csv });
   }
-  const buf = XLSX.write(wb, { bookType: dst as "xlsx" | "ods", type: "array" });
+  const buf = XLSX.write(wb, {
+    bookType: dst as "xlsx" | "ods",
+    type: "array",
+  });
   return new Blob([buf], { type: MIME[dst] });
 }
 
@@ -489,13 +536,18 @@ async function writeDoc(html: string, dst: DocFormat): Promise<Blob> {
       return new Blob([blocksToText(parseBlocks(html))], { type: MIME.txt });
     case "md": {
       const Turndown = (await import("turndown")).default;
-      const md = new Turndown({ headingStyle: "atx", codeBlockStyle: "fenced" }).turndown(html);
+      const md = new Turndown({
+        headingStyle: "atx",
+        codeBlockStyle: "fenced",
+      }).turndown(html);
       return new Blob([md], { type: MIME.md });
     }
     case "html":
       return new Blob([wrapHtmlDoc(html)], { type: MIME.html });
     case "rtf":
-      return new Blob([textToRtf(blocksToText(parseBlocks(html)))], { type: MIME.rtf });
+      return new Blob([textToRtf(blocksToText(parseBlocks(html)))], {
+        type: MIME.rtf,
+      });
     case "docx":
       return blocksToDocx(parseBlocks(html));
     case "odt":
@@ -514,7 +566,9 @@ export async function convertDocument(
   dst: DocFormat,
 ): Promise<ConvertResult> {
   if (!FORMATS[src].canRead)
-    throw new Error(`.${src} can't be read in the browser (legacy binary format).`);
+    throw new Error(
+      `.${src} can't be read in the browser (legacy binary format).`,
+    );
   if (!FORMATS[dst].canWrite)
     throw new Error(`.${dst} can't be written in the browser.`);
 

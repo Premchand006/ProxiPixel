@@ -18,7 +18,8 @@ const SRGB_TO_LINEAR = (() => {
   const t = new Float32Array(256);
   for (let i = 0; i < 256; i++) {
     const c = i / 255;
-    t[i] = 255 * (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+    t[i] =
+      255 * (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
   }
   return t;
 })();
@@ -197,7 +198,7 @@ export function applyDenoise(img: RawImage, amount: number): RawImage {
   // Linearise source before blurring so blur averages physical light.
   const linSrc = new Float32Array(data.length);
   for (let i = 0; i < data.length; i += 4) {
-    linSrc[i]     = SRGB_TO_LINEAR[data[i]];
+    linSrc[i] = SRGB_TO_LINEAR[data[i]];
     linSrc[i + 1] = SRGB_TO_LINEAR[data[i + 1]];
     linSrc[i + 2] = SRGB_TO_LINEAR[data[i + 2]];
     linSrc[i + 3] = data[i + 3];
@@ -248,7 +249,11 @@ export function applyClarity(
  * {@link buildLanczosWeights} (shared with the gamma-correct path) to avoid
  * duplicating the weight-building logic.
  */
-export function lanczosResize(src: RawImage, dstW: number, dstH: number): RawImage {
+export function lanczosResize(
+  src: RawImage,
+  dstW: number,
+  dstH: number,
+): RawImage {
   const sw = src.width;
   const sh = src.height;
   const sdata = src.data;

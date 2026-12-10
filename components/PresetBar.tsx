@@ -81,7 +81,11 @@ export function PresetBar() {
     const name = window.prompt("Name this preset")?.trim();
     if (!name) return;
     setSaving(true);
-    const res = await savePreset({ tool: mode, name, settings: currentSettings() });
+    const res = await savePreset({
+      tool: mode,
+      name,
+      settings: currentSettings(),
+    });
     setSaving(false);
     if (res.ok) {
       void refresh();

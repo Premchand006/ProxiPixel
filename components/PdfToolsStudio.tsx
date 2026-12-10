@@ -129,9 +129,10 @@ interface ResultItem extends NamedBlob {
 export function PdfToolsStudio() {
   const [op, setOpState] = useState<OpId>("merge");
   const [files, setFiles] = useState<File[]>([]);
-  const [pageCountFor, setPageCountFor] = useState<{ file: File; count: number } | null>(
-    null,
-  );
+  const [pageCountFor, setPageCountFor] = useState<{
+    file: File;
+    count: number;
+  } | null>(null);
   const [params, setParams] = useState<Params>(DEFAULT_PARAMS);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ msg: string; kind: "" | "err" }>({
@@ -192,7 +193,9 @@ export function PdfToolsStudio() {
         return [];
       });
       setStatus({ msg: "", kind: "" });
-      setFiles((prev) => (meta.multiFile ? [...prev, ...picked] : [picked[0]!]));
+      setFiles((prev) =>
+        meta.multiFile ? [...prev, ...picked] : [picked[0]!],
+      );
     },
     [meta.multiFile],
   );
@@ -213,7 +216,9 @@ export function PdfToolsStudio() {
         const pdftools = await loadPdfTools();
         switch (op) {
           case "merge":
-            return [{ name: "merged.pdf", blob: await pdftools.mergePdfs(files) }];
+            return [
+              { name: "merged.pdf", blob: await pdftools.mergePdfs(files) },
+            ];
           case "split":
             return pdftools.splitPdf(files[0]!, params.splitGroups);
           case "remove":
@@ -252,7 +257,11 @@ export function PdfToolsStudio() {
             return [
               {
                 name: `${base(files[0]!.name)}_cropped.pdf`,
-                blob: await pdftools.cropPages(files[0]!, params.cropMargin, params.cropPages || undefined),
+                blob: await pdftools.cropPages(
+                  files[0]!,
+                  params.cropMargin,
+                  params.cropPages || undefined,
+                ),
               },
             ];
           case "numbers":
@@ -268,16 +277,23 @@ export function PdfToolsStudio() {
             ];
         }
       })();
-      setResults(named.map((r) => ({ ...r, url: URL.createObjectURL(r.blob) })));
+      setResults(
+        named.map((r) => ({ ...r, url: URL.createObjectURL(r.blob) })),
+      );
     } catch (err: unknown) {
-      setStatus({ msg: (err as Error).message || "Something went wrong", kind: "err" });
+      setStatus({
+        msg: (err as Error).message || "Something went wrong",
+        kind: "err",
+      });
     } finally {
       setBusy(false);
     }
   }, [canRun, op, files, params]);
 
   const downloadAllZip = useCallback(async () => {
-    const blob = await zipResults(results.map((r) => ({ name: r.name, blob: r.blob })));
+    const blob = await zipResults(
+      results.map((r) => ({ name: r.name, blob: r.blob })),
+    );
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -332,7 +348,11 @@ export function PdfToolsStudio() {
           <i />
           <i />
         </div>
-        <h2>{files.length ? "Drop to add more" : `Drop files for ${meta.label}, or click to browse`}</h2>
+        <h2>
+          {files.length
+            ? "Drop to add more"
+            : `Drop files for ${meta.label}, or click to browse`}
+        </h2>
         <input
           ref={inputRef}
           type="file"
@@ -361,7 +381,12 @@ export function PdfToolsStudio() {
                 </div>
               </div>
               <div className="docctl">
-                <button type="button" className="rm" aria-label="Remove" onClick={() => removeFile(i)}>
+                <button
+                  type="button"
+                  className="rm"
+                  aria-label="Remove"
+                  onClick={() => removeFile(i)}
+                >
                   ×
                 </button>
               </div>
@@ -371,7 +396,12 @@ export function PdfToolsStudio() {
       )}
 
       <div className="panel">
-        <OpFields op={op} params={params} setParams={setParams} pageCount={pageCount} />
+        <OpFields
+          op={op}
+          params={params}
+          setParams={setParams}
+          pageCount={pageCount}
+        />
         <div className="spacer" />
         <button
           className="run"
@@ -382,7 +412,9 @@ export function PdfToolsStudio() {
           {busy ? "Working…" : meta.label}
         </button>
       </div>
-      {status.msg && <div className={`status ${status.kind}`}>{status.msg}</div>}
+      {status.msg && (
+        <div className={`status ${status.kind}`}>{status.msg}</div>
+      )}
 
       {results.length > 0 && (
         <div className="doclist">
@@ -392,7 +424,11 @@ export function PdfToolsStudio() {
                 <span>{results.length}</span> files ready
               </h3>
               <div className="barbtns">
-                <button type="button" className="ghost accent" onClick={() => void downloadAllZip()}>
+                <button
+                  type="button"
+                  className="ghost accent"
+                  onClick={() => void downloadAllZip()}
+                >
                   Download all as ZIP
                 </button>
               </div>
@@ -432,8 +468,11 @@ function OpFields({
   setParams: React.Dispatch<React.SetStateAction<Params>>;
   pageCount: number | null;
 }) {
-  const set = (patch: Partial<Params>) => setParams((p) => ({ ...p, ...patch }));
-  const rangeHint = pageCount ? `This PDF has ${pageCount} pages, e.g. "1,3,5-7"` : `e.g. "1,3,5-7"`;
+  const set = (patch: Partial<Params>) =>
+    setParams((p) => ({ ...p, ...patch }));
+  const rangeHint = pageCount
+    ? `This PDF has ${pageCount} pages, e.g. "1,3,5-7"`
+    : `e.g. "1,3,5-7"`;
 
   switch (op) {
     case "remove":
@@ -441,7 +480,9 @@ function OpFields({
     case "organize":
       return (
         <div className="field">
-          <label htmlFor="ptPages">{op === "organize" ? "New page order" : "Pages"}</label>
+          <label htmlFor="ptPages">
+            {op === "organize" ? "New page order" : "Pages"}
+          </label>
           <input
             id="ptPages"
             type="text"
@@ -472,7 +513,9 @@ function OpFields({
             <select
               id="ptAngle"
               value={params.rotateAngle}
-              onChange={(e) => set({ rotateAngle: Number(e.target.value) as 90 | 180 | 270 })}
+              onChange={(e) =>
+                set({ rotateAngle: Number(e.target.value) as 90 | 180 | 270 })
+              }
             >
               <option value={90}>90°</option>
               <option value={180}>180°</option>
@@ -484,7 +527,11 @@ function OpFields({
             <input
               id="ptRotatePages"
               type="text"
-              placeholder={pageCount ? `all ${pageCount} pages, or e.g. "1,3,5-7"` : `all pages, or e.g. "1,3,5-7"`}
+              placeholder={
+                pageCount
+                  ? `all ${pageCount} pages, or e.g. "1,3,5-7"`
+                  : `all pages, or e.g. "1,3,5-7"`
+              }
               value={params.rotatePages}
               onChange={(e) => set({ rotatePages: e.target.value })}
             />
@@ -510,7 +557,11 @@ function OpFields({
             <input
               id="ptCropPages"
               type="text"
-              placeholder={pageCount ? `all ${pageCount} pages, or e.g. "1,3,5-7"` : `all pages, or e.g. "1,3,5-7"`}
+              placeholder={
+                pageCount
+                  ? `all ${pageCount} pages, or e.g. "1,3,5-7"`
+                  : `all pages, or e.g. "1,3,5-7"`
+              }
               value={params.cropPages}
               onChange={(e) => set({ cropPages: e.target.value })}
             />
@@ -525,7 +576,9 @@ function OpFields({
             <select
               id="ptPos"
               value={params.numberPosition}
-              onChange={(e) => set({ numberPosition: e.target.value as PageNumberPosition })}
+              onChange={(e) =>
+                set({ numberPosition: e.target.value as PageNumberPosition })
+              }
             >
               <option value="bottom-center">Bottom center</option>
               <option value="bottom-left">Bottom left</option>

@@ -8,10 +8,16 @@ import { detectExifJPEG } from "@/lib/engine/exif";
  */
 function jpegWithExifTags(tags: number[]): ArrayBuffer {
   const tiff: number[] = [
-    0x49, 0x49, // "II" little-endian
-    0x2a, 0x00, // 42
-    0x08, 0x00, 0x00, 0x00, // IFD0 at offset 8
-    tags.length & 0xff, (tags.length >> 8) & 0xff, // entry count
+    0x49,
+    0x49, // "II" little-endian
+    0x2a,
+    0x00, // 42
+    0x08,
+    0x00,
+    0x00,
+    0x00, // IFD0 at offset 8
+    tags.length & 0xff,
+    (tags.length >> 8) & 0xff, // entry count
   ];
   for (const tag of tags) {
     tiff.push(tag & 0xff, (tag >> 8) & 0xff); // tag id (LE)
@@ -24,9 +30,12 @@ function jpegWithExifTags(tags: number[]): ArrayBuffer {
   const exifPayload = [0x45, 0x78, 0x69, 0x66, 0x00, 0x00, ...tiff]; // "Exif\0\0"
   const segLen = exifPayload.length + 2; // includes the 2 length bytes
   const bytes = [
-    0xff, 0xd8, // SOI
-    0xff, 0xe1, // APP1
-    (segLen >> 8) & 0xff, segLen & 0xff, // length (big-endian)
+    0xff,
+    0xd8, // SOI
+    0xff,
+    0xe1, // APP1
+    (segLen >> 8) & 0xff,
+    segLen & 0xff, // length (big-endian)
     ...exifPayload,
   ];
   return new Uint8Array(bytes).buffer;
@@ -34,9 +43,7 @@ function jpegWithExifTags(tags: number[]): ArrayBuffer {
 
 describe("detectExifJPEG", () => {
   it("detects GPS, camera, and date tags", () => {
-    const info = detectExifJPEG(
-      jpegWithExifTags([0x010f, 0x0132, 0x8825]),
-    );
+    const info = detectExifJPEG(jpegWithExifTags([0x010f, 0x0132, 0x8825]));
     expect(info).not.toBeNull();
     expect(info).toEqual({
       hasGPS: true,

@@ -70,7 +70,8 @@ function allowInMemory(key: string, limit: number, windowMs: number): boolean {
 
 // ---- Redis-backed limiter (used when Upstash is configured) ----
 const REDIS_CONFIGURED =
-  !!process.env.UPSTASH_REDIS_REST_URL && !!process.env.UPSTASH_REDIS_REST_TOKEN;
+  !!process.env.UPSTASH_REDIS_REST_URL &&
+  !!process.env.UPSTASH_REDIS_REST_TOKEN;
 
 let redis: Redis | null = null;
 function getRedis(): Redis {
