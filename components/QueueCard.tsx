@@ -17,7 +17,9 @@ function Delta({ it }: { it: QueueItem }) {
   }
   if (it.resultKind === "ailabel") {
     const by = it.generators?.length ? ` (${it.generators.join(", ")})` : "";
-    const how = it.reencoded ? " · re-encoded as PNG" : " · pixels unchanged";
+    const how = it.reencoded
+      ? " · re-encoded as PNG, all metadata removed"
+      : " · pixels unchanged";
     return it.labels?.length ? (
       <span
         className="delta good"

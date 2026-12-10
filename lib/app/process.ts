@@ -65,7 +65,11 @@ export async function runJob(
     const { fmt } = options.convert;
     const q = options.convert.q / 100;
     const blob = await encode(canvas, fmt, q);
-    return { resultBlob: blob, resultName: `${base}.${EXT[fmt]}`, resultKind: "convert" };
+    return {
+      resultBlob: blob,
+      resultName: `${base}.${EXT[fmt]}`,
+      resultKind: "convert",
+    };
   }
 
   if (mode === "upscale") {
@@ -113,9 +117,12 @@ export async function runJob(
 
   if (mode === "watermark") {
     const wm = options.wm;
-    const { image, meta, refined } = await removeWatermark(canvasToRaw(canvas), {
-      adaptiveMode: wm.adaptive,
-    });
+    const { image, meta, refined } = await removeWatermark(
+      canvasToRaw(canvas),
+      {
+        adaptiveMode: wm.adaptive,
+      },
+    );
     if (!meta.applied && !refined) {
       // Nothing was removed by either the catalog engine or the corner
       // refinement, so surface a clear message instead of a silent no-op copy.
@@ -177,7 +184,8 @@ export async function runJob(
  * AI-label removal. JPEG, PNG and WebP are rewritten without their provenance
  * metadata and the image data is copied byte for byte. Other containers (AVIF,
  * HEIC, GIF, TIFF, BMP, PDF pages) are re-encoded from the decoded pixels to
- * PNG, which carries no metadata at all.
+ * PNG, which carries no metadata at all: on that path camera EXIF is dropped
+ * even under the "ai" scope, and the result card says so.
  */
 async function removeAiLabels(
   item: QueueItem,

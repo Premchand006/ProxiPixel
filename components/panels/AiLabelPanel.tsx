@@ -38,7 +38,8 @@ export function AiLabelPanel() {
           ? "Removes C2PA Content Credentials, IPTC and XMP “AI-generated” tags, generator names and prompt data. Camera EXIF without AI tags is kept."
           : "Removes every metadata block, including camera, date and GPS EXIF. The colour profile and photo orientation are kept."}{" "}
         JPG, PNG and WebP keep their exact pixels; other formats are saved as
-        PNG. Watermarks hidden in the pixels themselves, such as Google&rsquo;s
+        PNG, which removes all of their metadata, camera EXIF included.
+        Watermarks hidden in the pixels themselves, such as Google&rsquo;s
         SynthID, are not affected.
       </div>
     </>

@@ -276,6 +276,57 @@ describe("WebP", () => {
   });
 });
 
+describe("orientation under removal (PNG and WebP)", () => {
+  const rotated = (fmt: "png" | "webp", ifd0: Record<string, string>) =>
+    base()
+      [fmt](fmt === "webp" ? { lossless: true } : {})
+      .withMetadata({ orientation: 6 })
+      .withExifMerge({ IFD0: ifd0 })
+      .toBuffer()
+      .then((b) => new Uint8Array(b));
+
+  for (const fmt of ["png", "webp"] as const) {
+    it(`${fmt}: 'all' scope drops EXIF but re-writes the orientation alone`, async () => {
+      const src = await rotated(fmt, { Make: "Canon" });
+      expect((await sharp(Buffer.from(src)).metadata()).orientation).toBe(6);
+      const res = stripLabels(src, "all")!;
+      expect(res.format).toBe(fmt);
+      const exif = inspectLabels(res.bytes).blocks.filter(
+        (b) => b.kind === "exif",
+      );
+      expect(exif).toHaveLength(1);
+      expect(exif[0]!.size).toBeLessThan(40);
+      expect(Buffer.from(res.bytes).includes("Canon")).toBe(false);
+      const meta = await sharp(Buffer.from(res.bytes)).metadata();
+      expect(meta.orientation).toBe(6);
+      expect((await pixels(res.bytes)).equals(await pixels(src))).toBe(true);
+    });
+
+    it(`${fmt}: 'ai' scope keeps the orientation when it drops labelled EXIF`, async () => {
+      const src = await rotated(fmt, { Software: "Midjourney v6.1" });
+      const res = stripLabels(src, "ai")!;
+      expect(res.removed.map((b) => b.kind)).toContain("exif");
+      expect(Buffer.from(res.bytes).includes("Midjourney")).toBe(false);
+      expect((await sharp(Buffer.from(res.bytes)).metadata()).orientation).toBe(
+        6,
+      );
+    });
+
+    it(`${fmt}: adds no EXIF when the orientation is already upright`, async () => {
+      const src = new Uint8Array(
+        await base()
+          [fmt]()
+          .withExif({ IFD0: { Make: "Canon" } })
+          .toBuffer(),
+      );
+      const res = stripLabels(src, "all")!;
+      expect(
+        inspectLabels(res.bytes).blocks.filter((b) => b.kind === "exif"),
+      ).toEqual([]);
+    });
+  }
+});
+
 describe("unsupported containers", () => {
   it("returns null so the caller falls back to re-encoding", async () => {
     const gif = new Uint8Array(await base().gif().toBuffer());

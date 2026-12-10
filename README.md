@@ -14,7 +14,7 @@ all without your files ever leaving your device.
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Supabase](https://img.shields.io/badge/Supabase-Auth_·_Postgres_·_Storage-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com/)
-[![Tests](https://img.shields.io/badge/tests-155_unit_·_45_e2e-success)](#quality)
+[![Tests](https://img.shields.io/badge/tests-161_unit_·_45_e2e-success)](#quality)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
 
 [Features](#features) · [Architecture](#architecture) · [SEO](#seo--discoverability) · [Getting started](#getting-started) · [Deployment](#deployment) · [Security](#security--privacy) · [Contributing](#contributing)
@@ -311,8 +311,8 @@ images at build time, so redeploy after changing it. Then submit
 
 | Command | What it runs |
 | :--- | :--- |
-| `pnpm test` | 138 Vitest unit tests covering the engines, server actions, document conversions and SEO invariants |
-| `pnpm test:e2e` | 44 Playwright tests in real Chromium against real sample files, covering every tool and the landing pages |
+| `pnpm test` | 161 Vitest unit tests covering the engines, server actions, document conversions and SEO invariants |
+| `pnpm test:e2e` | 45 Playwright tests in real Chromium against real sample files, covering every tool and the landing pages |
 | `pnpm verify` | Typecheck → lint → unit tests → production build |
 
 Every push and pull request goes through these continuous integration gates:

@@ -94,7 +94,11 @@ export interface WatermarkUIOptions {
 
 /** Options for the AI-label (provenance metadata) removal tool. */
 export interface AiLabelUIOptions {
-  /** "ai": labels only, camera EXIF kept. "all": every metadata block. */
+  /**
+   * "ai": labels only, camera EXIF kept. "all": every metadata block.
+   * Applies to JPEG, PNG and WebP; other formats are re-encoded to PNG, which
+   * removes all metadata (camera EXIF included) under either scope.
+   */
   scope: "ai" | "all";
 }
 
@@ -166,10 +170,13 @@ export const TAB_DESCRIPTIONS: Record<Mode, string> = {
   upscale: "Enlarge an image, up to 4K, with sharpening.",
   optimize: "Shrink an image to a target quality or a target size in KB.",
   watermark: "Remove the visible Gemini watermark from an AI-generated image.",
-  ailabel: "Strip the C2PA, IPTC and XMP metadata behind “Made with AI” labels, without touching the pixels.",
+  ailabel:
+    "Strip the C2PA, IPTC and XMP metadata behind “Made with AI” labels, without touching the pixels.",
   video: "Transcode, trim, crop, or mute a video clip.",
-  documents: "Convert documents and spreadsheets: Word, Markdown, HTML, Excel, CSV and more.",
-  pdftools: "Merge, split, reorder, rotate, crop, and add page numbers to a PDF.",
+  documents:
+    "Convert documents and spreadsheets: Word, Markdown, HTML, Excel, CSV and more.",
+  pdftools:
+    "Merge, split, reorder, rotate, crop, and add page numbers to a PDF.",
 };
 
 export const VIDEO_EXT =
