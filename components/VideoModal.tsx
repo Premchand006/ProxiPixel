@@ -25,7 +25,13 @@ export function VideoModal() {
       <button className="x" aria-label="Close preview" onClick={closeVideo}>
         ×
       </button>
-      <video id="vmVideo" src={videoItem.result} controls playsInline autoPlay />
+      <video
+        id="vmVideo"
+        src={videoItem.result}
+        controls
+        playsInline
+        autoPlay
+      />
     </div>
   );
 }

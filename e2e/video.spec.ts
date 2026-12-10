@@ -1,5 +1,12 @@
 import { test } from "@playwright/test";
-import { gotoApp, selectTab, addImage, runAndCollect, reportAndAssert, EXT } from "./helpers";
+import {
+  gotoApp,
+  selectTab,
+  addImage,
+  runAndCollect,
+  reportAndAssert,
+  EXT,
+} from "./helpers";
 
 /**
  * FFmpeg.wasm smoke test: transcode an H.264 MP4 to an animated GIF end-to-end
@@ -26,6 +33,8 @@ test("video: mp4 → gif (FFmpeg.wasm pipeline)", async ({ page }) => {
   await page.locator("#vMute").check();
   await page.selectOption("#vFmt", "gif");
   await page.locator("#run").click();
-  const res = await runAndCollect(page, "mp4→gif", EXT.gif, { timeout: 540_000 });
+  const res = await runAndCollect(page, "mp4→gif", EXT.gif, {
+    timeout: 540_000,
+  });
   reportAndAssert("video mp4→gif", [res]);
 });

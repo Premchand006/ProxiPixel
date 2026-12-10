@@ -54,7 +54,16 @@ export function buildVideoArgs(
 
   const crf = computeCrf(o.q);
   if (o.fmt === "webm") {
-    args.push("-c:v", "libvpx-vp9", "-b:v", "0", "-crf", String(crf), "-row-mt", "1");
+    args.push(
+      "-c:v",
+      "libvpx-vp9",
+      "-b:v",
+      "0",
+      "-crf",
+      String(crf),
+      "-row-mt",
+      "1",
+    );
     if (o.mute) args.push("-an");
     else args.push("-c:a", "libopus", "-b:a", "128k");
   } else {

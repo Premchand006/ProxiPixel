@@ -30,11 +30,41 @@ export interface FormatInfo {
 }
 
 export const FORMATS: Record<DocFormat, FormatInfo> = {
-  txt: { ext: "txt", label: "Text", family: "doc", canRead: true, canWrite: true },
-  md: { ext: "md", label: "Markdown", family: "doc", canRead: true, canWrite: true },
-  html: { ext: "html", label: "HTML", family: "doc", canRead: true, canWrite: true },
-  rtf: { ext: "rtf", label: "Rich Text (RTF)", family: "doc", canRead: true, canWrite: true },
-  docx: { ext: "docx", label: "Word (DOCX)", family: "doc", canRead: true, canWrite: true },
+  txt: {
+    ext: "txt",
+    label: "Text",
+    family: "doc",
+    canRead: true,
+    canWrite: true,
+  },
+  md: {
+    ext: "md",
+    label: "Markdown",
+    family: "doc",
+    canRead: true,
+    canWrite: true,
+  },
+  html: {
+    ext: "html",
+    label: "HTML",
+    family: "doc",
+    canRead: true,
+    canWrite: true,
+  },
+  rtf: {
+    ext: "rtf",
+    label: "Rich Text (RTF)",
+    family: "doc",
+    canRead: true,
+    canWrite: true,
+  },
+  docx: {
+    ext: "docx",
+    label: "Word (DOCX)",
+    family: "doc",
+    canRead: true,
+    canWrite: true,
+  },
   odt: {
     ext: "odt",
     label: "OpenDocument Text (ODT)",
@@ -65,10 +95,34 @@ export const FORMATS: Record<DocFormat, FormatInfo> = {
     bestEffort: true,
   },
   // Legacy binary PowerPoint, not convertible client-side.
-  ppt: { ext: "ppt", label: "PowerPoint 97-2003 (PPT)", family: "doc", canRead: false, canWrite: false },
-  csv: { ext: "csv", label: "CSV", family: "sheet", canRead: true, canWrite: true },
-  xlsx: { ext: "xlsx", label: "Excel (XLSX)", family: "sheet", canRead: true, canWrite: true },
-  ods: { ext: "ods", label: "OpenDocument Sheet (ODS)", family: "sheet", canRead: true, canWrite: true },
+  ppt: {
+    ext: "ppt",
+    label: "PowerPoint 97-2003 (PPT)",
+    family: "doc",
+    canRead: false,
+    canWrite: false,
+  },
+  csv: {
+    ext: "csv",
+    label: "CSV",
+    family: "sheet",
+    canRead: true,
+    canWrite: true,
+  },
+  xlsx: {
+    ext: "xlsx",
+    label: "Excel (XLSX)",
+    family: "sheet",
+    canRead: true,
+    canWrite: true,
+  },
+  ods: {
+    ext: "ods",
+    label: "OpenDocument Sheet (ODS)",
+    family: "sheet",
+    canRead: true,
+    canWrite: true,
+  },
 };
 
 const BY_EXT: Record<string, DocFormat> = {

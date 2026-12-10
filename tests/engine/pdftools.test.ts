@@ -68,13 +68,19 @@ describe("parsePageOrder", () => {
 
 describe("mergePdfs", () => {
   it("concatenates pages from every input in order", async () => {
-    const [a, b, c] = await Promise.all([fixturePdf(2), fixturePdf(3), fixturePdf(1)]);
+    const [a, b, c] = await Promise.all([
+      fixturePdf(2),
+      fixturePdf(3),
+      fixturePdf(1),
+    ]);
     const merged = await mergePdfs([a, b, c]);
     expect(await pageCountOf(merged)).toBe(6);
   });
 
   it("requires at least two files", async () => {
-    await expect(mergePdfs([await fixturePdf(2)])).rejects.toThrow(/at least two/);
+    await expect(mergePdfs([await fixturePdf(2)])).rejects.toThrow(
+      /at least two/,
+    );
   });
 });
 
@@ -92,7 +98,9 @@ describe("removePages", () => {
   });
 
   it("refuses to remove every page", async () => {
-    await expect(removePages(await fixturePdf(3), "1-3")).rejects.toThrow(/every page/);
+    await expect(removePages(await fixturePdf(3), "1-3")).rejects.toThrow(
+      /every page/,
+    );
   });
 });
 
@@ -123,13 +131,16 @@ describe("rotatePages", () => {
   it("rotates every page by the given angle", async () => {
     const out = await rotatePages(await fixturePdf(2), 90);
     const doc = await PDFDocument.load(new Uint8Array(await out.arrayBuffer()));
-    for (const page of doc.getPages()) expect(page.getRotation().angle).toBe(90);
+    for (const page of doc.getPages())
+      expect(page.getRotation().angle).toBe(90);
   });
 
   it("accumulates on top of existing rotation", async () => {
     const once = await rotatePages(await fixturePdf(1), 90);
     const twice = await rotatePages(new File([once], "r.pdf"), 180);
-    const doc = await PDFDocument.load(new Uint8Array(await twice.arrayBuffer()));
+    const doc = await PDFDocument.load(
+      new Uint8Array(await twice.arrayBuffer()),
+    );
     expect(doc.getPage(0).getRotation().angle).toBe(270);
   });
 
@@ -151,7 +162,9 @@ describe("cropPages", () => {
   });
 
   it("rejects a margin that would collapse the page", async () => {
-    await expect(cropPages(await fixturePdf(1), 200)).rejects.toThrow(/too large/);
+    await expect(cropPages(await fixturePdf(1), 200)).rejects.toThrow(
+      /too large/,
+    );
   });
 });
 

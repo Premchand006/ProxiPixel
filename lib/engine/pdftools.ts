@@ -24,7 +24,9 @@ async function loadPdf(file: File): Promise<PDFDocument> {
 }
 
 async function savePdfBlob(doc: PDFDocument): Promise<Blob> {
-  return new Blob([new Uint8Array(await doc.save())], { type: "application/pdf" });
+  return new Blob([new Uint8Array(await doc.save())], {
+    type: "application/pdf",
+  });
 }
 
 /** Page count of a PDF file, for UI hints (e.g. "this PDF has 12 pages"). */
@@ -69,7 +71,8 @@ export function parsePageRanges(spec: string, pageCount: number): number[] {
       for (let n = start; n <= end; n++) addOne(n, String(n));
       continue;
     }
-    if (!/^\d+$/.test(token)) throw new Error(`"${token}" isn't a page number or range`);
+    if (!/^\d+$/.test(token))
+      throw new Error(`"${token}" isn't a page number or range`);
     addOne(Number(token), token);
   }
 
@@ -120,7 +123,9 @@ export async function removePages(file: File, spec: string): Promise<Blob> {
   const pageCount = src.getPageCount();
   const drop = new Set(parsePageRanges(spec, pageCount));
   if (drop.size >= pageCount) throw new Error("Can't remove every page");
-  const keep = Array.from({ length: pageCount }, (_, i) => i).filter((i) => !drop.has(i));
+  const keep = Array.from({ length: pageCount }, (_, i) => i).filter(
+    (i) => !drop.has(i),
+  );
   const out = await PDFDocument.create();
   const pages = await out.copyPages(src, keep);
   for (const page of pages) out.addPage(page);
@@ -160,7 +165,10 @@ export async function splitPdf(file: File, spec: string): Promise<NamedBlob[]> {
     const out = await PDFDocument.create();
     const pages = await out.copyPages(src, groups[i]!);
     for (const page of pages) out.addPage(page);
-    results.push({ name: `${name}_part${i + 1}.pdf`, blob: await savePdfBlob(out) });
+    results.push({
+      name: `${name}_part${i + 1}.pdf`,
+      blob: await savePdfBlob(out),
+    });
   }
   return results;
 }
@@ -173,7 +181,9 @@ export async function rotatePages(
 ): Promise<Blob> {
   const doc = await loadPdf(file);
   const pageCount = doc.getPageCount();
-  const indices = spec?.trim() ? parsePageRanges(spec, pageCount) : doc.getPageIndices();
+  const indices = spec?.trim()
+    ? parsePageRanges(spec, pageCount)
+    : doc.getPageIndices();
   for (const i of indices) {
     const page = doc.getPage(i);
     const current = page.getRotation().angle;
@@ -196,14 +206,18 @@ export async function cropPages(
   if (marginPt < 0) throw new Error("Margin can't be negative");
   const doc = await loadPdf(file);
   const pageCount = doc.getPageCount();
-  const indices = spec?.trim() ? parsePageRanges(spec, pageCount) : doc.getPageIndices();
+  const indices = spec?.trim()
+    ? parsePageRanges(spec, pageCount)
+    : doc.getPageIndices();
   for (const i of indices) {
     const page = doc.getPage(i);
     const { width, height } = page.getSize();
     const w = width - marginPt * 2;
     const h = height - marginPt * 2;
     if (w <= 0 || h <= 0) {
-      throw new Error(`Margin too large for page ${i + 1} (${width.toFixed(0)}×${height.toFixed(0)}pt)`);
+      throw new Error(
+        `Margin too large for page ${i + 1} (${width.toFixed(0)}×${height.toFixed(0)}pt)`,
+      );
     }
     page.setCropBox(marginPt, marginPt, w, h);
   }
@@ -227,7 +241,10 @@ export interface PageNumberOptions {
 }
 
 /** Stamp `{n}/{total}`-style page numbers onto every page. */
-export async function addPageNumbers(file: File, opts: PageNumberOptions): Promise<Blob> {
+export async function addPageNumbers(
+  file: File,
+  opts: PageNumberOptions,
+): Promise<Blob> {
   const doc = await loadPdf(file);
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const size = 10;
@@ -241,13 +258,14 @@ export async function addPageNumbers(file: File, opts: PageNumberOptions): Promi
     const { width, height } = page.getSize();
     const textWidth = font.widthOfTextAtSize(label, size);
 
-    const x =
-      opts.position.endsWith("center")
-        ? (width - textWidth) / 2
-        : opts.position.endsWith("right")
-          ? width - margin - textWidth
-          : margin;
-    const y = opts.position.startsWith("bottom") ? margin - size * 0.3 : height - margin;
+    const x = opts.position.endsWith("center")
+      ? (width - textWidth) / 2
+      : opts.position.endsWith("right")
+        ? width - margin - textWidth
+        : margin;
+    const y = opts.position.startsWith("bottom")
+      ? margin - size * 0.3
+      : height - margin;
 
     page.drawText(label, { x, y, size, font, color: rgb(0, 0, 0) });
   });

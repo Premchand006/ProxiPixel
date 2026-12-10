@@ -20,8 +20,12 @@ describe("jobInputSchema", () => {
   });
 
   it("rejects an unknown tool kind and empty source name", () => {
-    expect(jobInputSchema.safeParse({ kind: "magic", sourceName: "x" }).success).toBe(false);
-    expect(jobInputSchema.safeParse({ kind: "convert", sourceName: "" }).success).toBe(false);
+    expect(
+      jobInputSchema.safeParse({ kind: "magic", sourceName: "x" }).success,
+    ).toBe(false);
+    expect(
+      jobInputSchema.safeParse({ kind: "convert", sourceName: "" }).success,
+    ).toBe(false);
   });
 
   it("rejects negative sizes", () => {
@@ -77,17 +81,21 @@ describe("presetInputSchema + buildPresetRow", () => {
 
   it("rejects bad tool and empty name", () => {
     expect(
-      presetInputSchema.safeParse({ tool: "paint", name: "x", settings: {} }).success,
+      presetInputSchema.safeParse({ tool: "paint", name: "x", settings: {} })
+        .success,
     ).toBe(false);
     expect(
-      presetInputSchema.safeParse({ tool: "convert", name: "", settings: {} }).success,
+      presetInputSchema.safeParse({ tool: "convert", name: "", settings: {} })
+        .success,
     ).toBe(false);
   });
 });
 
 describe("uuidSchema", () => {
   it("accepts a uuid and rejects junk", () => {
-    expect(uuidSchema.safeParse("3f2504e0-4f89-41d3-9a0c-0305e82c3301").success).toBe(true);
+    expect(
+      uuidSchema.safeParse("3f2504e0-4f89-41d3-9a0c-0305e82c3301").success,
+    ).toBe(true);
     expect(uuidSchema.safeParse("not-a-uuid").success).toBe(false);
   });
 });

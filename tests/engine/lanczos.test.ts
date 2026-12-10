@@ -126,7 +126,7 @@ describe("applyDenoise (linear-light blending)", () => {
     applyDenoise(img, 1.0);
     for (let i = 0; i < img.data.length; i += 4) {
       // Allow up to 2 levels of error from the sRGB ↔ linear round-trip.
-      expect(Math.abs(img.data[i]     - color[0])).toBeLessThanOrEqual(2);
+      expect(Math.abs(img.data[i] - color[0])).toBeLessThanOrEqual(2);
       expect(Math.abs(img.data[i + 1] - color[1])).toBeLessThanOrEqual(2);
       expect(Math.abs(img.data[i + 2] - color[2])).toBeLessThanOrEqual(2);
     }
@@ -159,4 +159,3 @@ describe("applyClarity (Gaussian, noise-gated)", () => {
     }
   });
 });
-

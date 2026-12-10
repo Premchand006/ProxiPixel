@@ -18,7 +18,17 @@ import {
  * test). Output bytes are fetched back and their MIME checked, so a silent
  * `toBlob` fallback (e.g. AVIF → PNG) is caught, not passed.
  */
-const INPUTS = ["png", "jpg", "webp", "avif", "gif", "bmp", "tiff", "heic", "pdf"];
+const INPUTS = [
+  "png",
+  "jpg",
+  "webp",
+  "avif",
+  "gif",
+  "bmp",
+  "tiff",
+  "heic",
+  "pdf",
+];
 const OUTPUTS = ["png", "jpeg", "webp", "avif", "bmp", "gif", "tiff", "pdf"];
 
 for (const input of INPUTS) {
@@ -32,7 +42,11 @@ for (const input of INPUTS) {
     const rows: ComboResult[] = [];
     for (const out of OUTPUTS) {
       if (out === "avif" && !avifOk) {
-        rows.push({ combo: `${input}→avif`, status: "skipped", err: "browser can't encode AVIF" });
+        rows.push({
+          combo: `${input}→avif`,
+          status: "skipped",
+          err: "browser can't encode AVIF",
+        });
         continue;
       }
       await page.selectOption("#cFmt", out);

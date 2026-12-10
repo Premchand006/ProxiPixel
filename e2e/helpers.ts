@@ -56,7 +56,10 @@ export interface BlobInfo {
 }
 
 /** Fetch a result object-URL inside the page and report its real bytes/type. */
-export async function fetchResult(page: Page, link: Locator): Promise<BlobInfo> {
+export async function fetchResult(
+  page: Page,
+  link: Locator,
+): Promise<BlobInfo> {
   const href = await link.getAttribute("href");
   const name = await link.getAttribute("download");
   if (!href) throw new Error("result link has no href");
@@ -126,7 +129,12 @@ export async function runAndCollect(
   if (await ok.isVisible()) {
     const info = await fetchResult(page, ok);
     let status: ComboResult["status"] = info.size > 0 ? "ok" : "empty";
-    if (status === "ok" && expectType && info.type && info.type !== expectType) {
+    if (
+      status === "ok" &&
+      expectType &&
+      info.type &&
+      info.type !== expectType
+    ) {
       status = "type-mismatch";
     }
     return { combo, status, size: info.size, type: info.type, name: info.name };
@@ -141,7 +149,9 @@ export function reportAndAssert(title: string, rows: ComboResult[]): void {
     (r.size ? ` (${r.size}B ${r.type})` : "") +
     (r.err ? ` [${r.err}]` : "");
   console.log(`\n=== ${title} ===\n${rows.map(line).join("\n")}`);
-  const failures = rows.filter((r) => r.status !== "ok" && r.status !== "skipped");
+  const failures = rows.filter(
+    (r) => r.status !== "ok" && r.status !== "skipped",
+  );
   expect(
     failures,
     `${title}: ${failures.length} failing combo(s): ${JSON.stringify(failures, null, 2)}`,
