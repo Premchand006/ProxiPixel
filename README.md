@@ -228,7 +228,7 @@ fails the build if the SEO score drops below 95.
 | Documents & PDF | SheetJS, mammoth, docx, marked, turndown, jszip, pdf-lib, pdf.js, jsPDF |
 | Backend | Supabase (Postgres, Auth, Storage), Drizzle ORM, Zod |
 | Platform | Upstash Redis rate limiting, Sentry error tracking (both optional) |
-| Tooling | pnpm, ESLint 10, Prettier, Vitest, Playwright, Lighthouse CI, Dependabot |
+| Tooling | pnpm, ESLint 10, Prettier, Vitest, Playwright, Lighthouse CI |
 
 ## Project structure
 
@@ -321,8 +321,6 @@ Every push and pull request goes through these continuous integration gates:
 - a production-dependency audit (high or critical findings fail the build)
 - Lighthouse CI with a Core Web Vitals budget and a minimum SEO score
 - the full Playwright end-to-end suite
-
-Dependabot opens grouped dependency updates every week.
 
 The end-to-end suite checks output bytes and MIME types for every image input → output
 pair, every document conversion, the FFmpeg video pipeline and the PDF tools. Headless
