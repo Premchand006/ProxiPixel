@@ -65,6 +65,10 @@ export interface LabelReport {
  * chunks, comments) plus EXIF only when it names a generator; camera EXIF is kept.
  * `all`: remove all metadata except the colour profile (and the EXIF
  * orientation, which is re-written alone so the photo does not rotate).
+ *
+ * Both scopes apply to JPEG, PNG and WebP. Other containers are re-encoded to
+ * PNG by the caller, which removes all metadata, camera EXIF included,
+ * whatever the scope.
  */
 export type StripScope = "ai" | "all";
 
@@ -281,6 +285,36 @@ function orientationTiff(orientation: number): Uint8Array {
     0x00, // no next IFD
   ]);
 }
+
+/** Orientation of a raw EXIF payload, with or without the "Exif\0\0" prefix. */
+function payloadOrientation(d: Uint8Array): number {
+  return exifOrientation(startsWith(d, 0, "Exif\0\0") ? d.subarray(6) : d);
+}
+
+let crcTable: Uint32Array | null = null;
+
+/** CRC-32 (ISO 3309), as PNG chunks need. */
+function crc32(b: Uint8Array): number {
+  if (!crcTable) {
+    crcTable = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      crcTable[n] = c >>> 0;
+    }
+  }
+  let c = 0xffffffff;
+  for (let i = 0; i < b.length; i++)
+    c = crcTable[(c ^ b[i]!) & 0xff]! ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+const be32 = (n: number): Uint8Array =>
+  Uint8Array.from([n >>> 24, (n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff]);
+const enc4 = (s: string): Uint8Array =>
+  Uint8Array.from([0, 1, 2, 3], (i) => s.charCodeAt(i));
+const le32 = (n: number): Uint8Array =>
+  Uint8Array.from([n & 0xff, (n >> 8) & 0xff, (n >> 16) & 0xff, n >>> 24]);
 
 // ---------------------------------------------------------------------------
 // JPEG
@@ -565,12 +599,15 @@ function stripPng(b: Uint8Array, scope: StripScope): StripResult | null {
   const parts: Uint8Array[] = [b.subarray(0, 8)];
   const removed: MetaBlock[] = [];
   const kept: MetaBlock[] = [];
+  let orientation = 1;
+  let exifKept = false;
   for (const c of chunks) {
     const m = classifyPng(c);
     if (!m) {
       parts.push(b.subarray(c.start, c.end));
       continue;
     }
+    if (m.kind === "exif") orientation = payloadOrientation(c.data);
     const keep =
       m.kind === "icc" ||
       (scope === "ai" && m.kind === "exif" && !m.ai) ||
@@ -578,7 +615,14 @@ function stripPng(b: Uint8Array, scope: StripScope): StripResult | null {
     if (keep) {
       parts.push(b.subarray(c.start, c.end));
       kept.push(m);
+      if (m.kind === "exif") exifKept = true;
     } else removed.push(m);
+  }
+  if (!exifKept && orientation !== 1) {
+    // Keep the photo upright: an eXIf chunk holding only the orientation,
+    // straight after IHDR (parts[1]), since eXIf must precede the first IDAT.
+    const td = concat([enc4("eXIf"), orientationTiff(orientation)]);
+    parts.splice(2, 0, concat([be32(td.length - 4), td, be32(crc32(td))]));
   }
   return { bytes: concat(parts), format: "png", removed, kept };
 }
@@ -669,8 +713,10 @@ function stripWebp(b: Uint8Array, scope: StripScope): StripResult | null {
   let vp8x: Uint8Array | null = null;
   let hasExif = false;
   let hasXmp = false;
+  let orientation = 1;
   for (const c of chunks) {
     const m = classifyWebp(c);
+    if (m?.kind === "exif") orientation = payloadOrientation(c.data);
     const keep =
       !m || m.kind === "icc" || (scope === "ai" && m.kind === "exif" && !m.ai);
     if (!keep) {
@@ -683,6 +729,14 @@ function stripWebp(b: Uint8Array, scope: StripScope): StripResult | null {
     if (c.fourcc === "EXIF") hasExif = true;
     if (c.fourcc === "XMP ") hasXmp = true;
     parts.push(raw);
+  }
+  if (vp8x && !hasExif && orientation !== 1) {
+    // Keep the photo upright: an EXIF chunk holding only the orientation,
+    // after the image data where the container spec puts it. (EXIF needs the
+    // extended VP8X header, which any file that carried one already has.)
+    const tiff = orientationTiff(orientation); // even length: no pad byte
+    parts.push(concat([enc4("EXIF"), le32(tiff.length), tiff]));
+    hasExif = true;
   }
   if (vp8x && vp8x.length > 8) {
     // VP8X flags byte: ..ILEXA. (ICC 0x20, alpha 0x10, EXIF 0x08, XMP 0x04, anim 0x02)
