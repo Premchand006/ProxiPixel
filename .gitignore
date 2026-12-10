@@ -53,3 +53,6 @@ Thumbs.db
 # ---- Netlify ----
 .netlify
 deno.lock
+
+# ---- Local documents (not part of the app) ----
+/Project Report.*
