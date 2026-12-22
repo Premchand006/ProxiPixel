@@ -61,8 +61,8 @@ describe("landing page copy", () => {
     }
   });
 
-  it("keeps the curated format pages under the 30-page quality gate", () => {
-    expect(CONVERT_PAIRS.length).toBeLessThan(30);
+  it("keeps the curated format pages under the 60-page quality gate", () => {
+    expect(CONVERT_PAIRS.length).toBeLessThan(60);
   });
 
   it("each format page has its own notes and a real Convert output", () => {

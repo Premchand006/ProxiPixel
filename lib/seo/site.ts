@@ -635,6 +635,370 @@ export const CONVERT_PAIRS: ConvertPair[] = [
     ],
   ),
   pair(
+    "AVIF",
+    "png",
+    "PNG",
+    "Convert AVIF images to PNG with transparency kept, for editors and apps that can't open AVIF. Batch convert privately in your browser.",
+    "Get a lossless PNG from an AVIF so any image editor, document or older app can use it.",
+    [
+      "Transparent AVIF images stay transparent, since PNG has a full alpha channel.",
+      "Expect the PNG to be much larger: AVIF is one of the most compact formats, and PNG stores every pixel.",
+      "Animated AVIF files are converted as a single still frame.",
+    ],
+  ),
+  pair(
+    "AVIF",
+    "webp",
+    "WebP",
+    "Convert AVIF to WebP for wider app and CMS support while keeping files small and transparency intact. Private, free and in your browser.",
+    "Switch AVIF images to WebP for platforms and plugins that accept WebP but not yet AVIF.",
+    [
+      "WebP is accepted by more content systems, email builders and image tools than AVIF.",
+      "WebP files are usually somewhat larger than AVIF at the same visual quality; 85% is a good starting point.",
+      "Both formats support transparency, so cut-out images keep their transparent background.",
+    ],
+  ),
+  pair(
+    "WebP",
+    "avif",
+    "AVIF",
+    "Convert WebP to AVIF to shrink web images further at the same visual quality. Batch convert in your browser with no uploads or sign-up.",
+    "Re-encode WebP images as AVIF to squeeze extra bytes out of already-optimised pages.",
+    [
+      "AVIF is often 20–30% smaller than WebP for photos at a similar visual quality.",
+      "Re-encoding an already lossy WebP adds a second round of compression, so keep quality at 70% or above.",
+      "If your browser can't encode AVIF, the panel says so; current Chrome and Edge can.",
+    ],
+  ),
+  pair(
+    "PNG",
+    "avif",
+    "AVIF",
+    "Convert PNG to AVIF for much smaller web images with transparency kept. Adjustable quality and batch export, all private in your browser.",
+    "Replace heavy PNG photos and graphics with AVIF files that load faster on modern browsers.",
+    [
+      "AVIF keeps alpha transparency, so it can replace PNG cut-outs and UI graphics.",
+      "For photographic PNGs, AVIF is commonly a tenth of the size or less.",
+      "All current major browsers display AVIF; keep a PNG or WebP fallback only for very old ones.",
+    ],
+  ),
+  // ---- WebP to every other output ----
+  pair(
+    "WebP",
+    "gif",
+    "GIF",
+    "Convert WebP images to GIF for forums, chat apps and old software that only take GIF. Batch convert in your browser: no uploads, no sign-up.",
+    "Turn a WebP into a GIF still for places that accept GIF but not WebP.",
+    [
+      "Animated WebP files become a single-frame GIF, not an animation.",
+      "GIF's 256-colour palette can band smooth WebP gradients; flat graphics convert cleanly.",
+      "GIF transparency is on or off per pixel, so soft WebP edges become hard edges.",
+    ],
+  ),
+  pair(
+    "WebP",
+    "bmp",
+    "BMP",
+    "Convert WebP to BMP for legacy Windows programs and devices that need plain bitmaps. Free, private and runs entirely in your browser.",
+    "Get an uncompressed bitmap from a WebP for older tools that can't decode WebP.",
+    [
+      "A WebP that weighs a few kilobytes can become a BMP of several megabytes, since BMP isn't compressed.",
+      "BMP has no transparency here, so transparent WebP areas are filled with white.",
+      "Good for embedded screens, old Windows apps and scripts that read raw bitmaps.",
+    ],
+  ),
+  pair(
+    "WebP",
+    "tiff",
+    "TIFF",
+    "Convert WebP images to TIFF for print, scanning archives and desktop publishing software. Batch convert privately, with no uploads.",
+    "Move web images into print and DTP workflows that expect TIFF rather than WebP.",
+    [
+      "Print shops and layout tools such as InDesign and QuarkXPress commonly ask for TIFF.",
+      "The TIFF is uncompressed and keeps the WebP's transparency.",
+      "Converting can't restore detail a lossy WebP already discarded, but it adds no further loss.",
+    ],
+  ),
+  pair(
+    "WebP",
+    "ico",
+    "ICO",
+    "Convert WebP to ICO to make a favicon or Windows icon with sizes from 16 to 256 px in one file. Transparency kept. Free and in-browser.",
+    "Make a favicon.ico from a WebP logo, keeping its transparent background.",
+    [
+      "WebP logos with transparency make clean icons; the transparency carries into every icon size.",
+      "Use a WebP of at least 256 px so the largest icon size is included.",
+      "Browsers fetch /favicon.ico by default, so an ICO still matters even if your site serves WebP.",
+    ],
+  ),
+  pair(
+    "WebP",
+    "svg",
+    "SVG",
+    "Convert WebP to an SVG file for tools that only import SVG, such as some cutting and design apps. The image is embedded, not traced.",
+    "Wrap a WebP in an SVG for design tools, icon systems or uploads that insist on .svg files.",
+    [
+      "The WebP's pixels are embedded inside the SVG as a PNG; it isn't turned into vector paths.",
+      "Scaling the SVG up enlarges the pixels, just as scaling the original WebP would.",
+      "Handy for apps and CMS fields that accept only SVG uploads.",
+    ],
+  ),
+  pair(
+    "WebP",
+    "pdf",
+    "PDF",
+    "Convert WebP images to PDF documents, one page per image, ready to print or attach. Free, private and in your browser, with batch support.",
+    "Put WebP images into PDFs that anyone can open, print or attach to a form.",
+    [
+      "Each WebP becomes its own one-page PDF, sized to the image.",
+      "Transparent WebP areas print as white in the PDF.",
+      "Combine the pages into one document afterwards with the PDF tools' merge.",
+    ],
+  ),
+  // ---- every other input to WebP ----
+  pair(
+    "GIF",
+    "webp",
+    "WebP",
+    "Convert GIF images to WebP for smaller files with full colour support and transparency. Batch convert in your browser with no uploads.",
+    "Swap GIF stills for WebP images that are smaller and not limited to 256 colours.",
+    [
+      "Only the first frame of an animated GIF is converted; the WebP is a still image.",
+      "WebP stores far more colours than GIF, but it can't add colour detail the GIF never had.",
+      "GIF transparency carries over to the WebP.",
+    ],
+  ),
+  pair(
+    "BMP",
+    "webp",
+    "WebP",
+    "Convert BMP bitmaps to WebP to cut their size dramatically for websites and sharing. Adjustable quality and batch export, private and free.",
+    "Shrink large uncompressed BMP files into WebP images ready for the web.",
+    [
+      "An uncompressed BMP often shrinks to a few percent of its size as WebP.",
+      "Use 90% or higher for screenshots and pixel art to keep edges clean.",
+      "WebP opens in every modern browser and most current image apps.",
+    ],
+  ),
+  pair(
+    "TIFF",
+    "webp",
+    "WebP",
+    "Convert TIFF scans and exports to WebP for fast-loading web images. Adjustable quality, batch support and no uploads. Free and private.",
+    "Turn print-size TIFFs into lightweight WebP images for websites and online galleries.",
+    [
+      "A large TIFF scan can drop from tens of megabytes to well under one as WebP.",
+      "Only the first page of a multi-page TIFF is converted.",
+      "WebP keeps TIFF transparency, unlike JPG.",
+    ],
+  ),
+  pair(
+    "HEIC",
+    "webp",
+    "WebP",
+    "Convert iPhone HEIC photos to WebP for websites and apps. Smaller than JPG at similar quality, with batch export. Private, no uploads.",
+    "Publish iPhone photos on the web as WebP without uploading your camera roll anywhere.",
+    [
+      "WebP is typically smaller than a JPG of the same HEIC photo, which helps page speed.",
+      "Location data embedded by the iPhone is removed when the photo is re-encoded.",
+      "In Chrome, Edge and Firefox the HEIC is decoded by a bundled decoder; Safari decodes it natively.",
+    ],
+  ),
+  pair(
+    "SVG",
+    "webp",
+    "WebP",
+    "Convert SVG graphics to WebP images for sites and apps that need a raster file. Transparency kept, small files, free and in your browser.",
+    "Rasterise SVG icons and illustrations into compact WebP images.",
+    [
+      "WebP keeps the SVG's transparent background, so icons sit cleanly on any colour.",
+      "Small SVGs are rendered at 1024 px on the long edge for a sharp result.",
+      "Lossless-looking results come from high quality settings (95%+) on flat-colour artwork.",
+    ],
+  ),
+  pair(
+    "ICO",
+    "webp",
+    "WebP",
+    "Convert ICO icons and favicons to WebP images with transparency kept. The largest icon size is used. Private, free and in your browser.",
+    "Extract an icon from an ICO file as a WebP image for web pages and design tools.",
+    [
+      "The WebP is made from the largest image stored in the icon.",
+      "Icon transparency, including classic bitmap masks, is preserved.",
+      "Icons are small, so the WebP is usually only a few kilobytes.",
+    ],
+  ),
+  pair(
+    "PDF",
+    "webp",
+    "WebP",
+    "Convert PDF pages to WebP images for web pages, docs sites and previews. Each page becomes a WebP. Private, in your browser, no uploads.",
+    "Render each PDF page to a lightweight WebP image for embedding on the web.",
+    [
+      "Every page is rendered at twice its size for sharp text, then saved as its own WebP.",
+      "WebP is usually much smaller than PNG for page images with photos.",
+      "Choose a high quality (90%+) for text-heavy pages so letters stay crisp.",
+    ],
+  ),
+  // ---- AVIF to every other output ----
+  pair(
+    "AVIF",
+    "gif",
+    "GIF",
+    "Convert AVIF images to GIF for older apps, forums and messengers that don't open AVIF. Batch convert in your browser, free and private.",
+    "Make a GIF still from an AVIF for software that predates AVIF support.",
+    [
+      "Animated AVIF files become a single-frame GIF.",
+      "AVIF's wide colour range is reduced to GIF's 256 colours, so photos may show dithering.",
+      "Soft transparent edges in an AVIF become hard-edged in the GIF.",
+    ],
+  ),
+  pair(
+    "AVIF",
+    "bmp",
+    "BMP",
+    "Convert AVIF to BMP for legacy software and hardware that only reads bitmap images. Free, private and processed entirely in your browser.",
+    "Decode an AVIF into a plain bitmap that old Windows programs and devices can display.",
+    [
+      "The BMP is uncompressed, so it can be a hundred times the size of the AVIF.",
+      "AVIF transparency is flattened onto white in the BMP.",
+      "Your browser's built-in AVIF decoder reads the file, so nothing extra is downloaded.",
+    ],
+  ),
+  pair(
+    "AVIF",
+    "tiff",
+    "TIFF",
+    "Convert AVIF images to TIFF for printing, archiving and publishing software that doesn't read AVIF. Batch convert privately, no uploads.",
+    "Bring AVIF images into print and archive workflows built around TIFF.",
+    [
+      "Most print and prepress software reads TIFF but not AVIF yet.",
+      "The TIFF keeps the AVIF's transparency and is stored uncompressed.",
+      "High-bit-depth AVIF colour is saved as 8 bits per channel in the TIFF.",
+    ],
+  ),
+  pair(
+    "AVIF",
+    "ico",
+    "ICO",
+    "Convert AVIF to ICO to create favicons and Windows icons from 16 to 256 px in one file, with transparency kept. Free and in your browser.",
+    "Build a favicon.ico from an AVIF logo without installing an icon editor.",
+    [
+      "Every icon size in the ICO is generated from the AVIF and keeps its transparency.",
+      "Windows and older browsers can't use AVIF as an icon, but they all read ICO.",
+      "A square AVIF of 256 px or more gives the full set of icon sizes.",
+    ],
+  ),
+  pair(
+    "AVIF",
+    "svg",
+    "SVG",
+    "Convert AVIF to an SVG file for design tools and uploads that accept only SVG. The image is embedded as pixels. Private and in-browser.",
+    "Package an AVIF image as an SVG for tools that won't import AVIF directly.",
+    [
+      "The AVIF is embedded as a PNG inside the SVG; no vector tracing takes place.",
+      "Because PNG is larger than AVIF, the SVG will be bigger than the original file.",
+      "Useful for design apps that import SVG but can't decode AVIF.",
+    ],
+  ),
+  pair(
+    "AVIF",
+    "pdf",
+    "PDF",
+    "Convert AVIF images to PDF, one page per image, for printing, sharing or attaching to forms. Free, private and runs in your browser.",
+    "Turn AVIF images into PDFs that open on any device, even ones without AVIF support.",
+    [
+      "PDF readers everywhere can show the result, unlike AVIF on older systems.",
+      "Each AVIF becomes a single page fitted exactly to the image.",
+      "Transparent parts of the AVIF appear white on the PDF page.",
+    ],
+  ),
+  // ---- every other input to AVIF ----
+  pair(
+    "GIF",
+    "avif",
+    "AVIF",
+    "Convert GIF images to AVIF for much smaller web graphics with full colour support. Batch convert in your browser with no uploads.",
+    "Replace GIF stills with AVIF images that are a fraction of the size.",
+    [
+      "An animated GIF is converted to a still AVIF of its first frame.",
+      "AVIF is usually far smaller than GIF for the same image.",
+      "The GIF's on/off transparency is kept in the AVIF.",
+    ],
+  ),
+  pair(
+    "BMP",
+    "avif",
+    "AVIF",
+    "Convert BMP bitmaps to AVIF, the most compact modern image format, for the web. Adjustable quality and batch export, private and free.",
+    "Compress large BMP bitmaps into tiny AVIF files for websites.",
+    [
+      "An uncompressed BMP typically shrinks by over 95% as AVIF.",
+      "For screenshots, raise the quality to around 85% to keep text sharp in AVIF.",
+      "AVIF encoding is slower than other formats, so large BMP batches take a moment.",
+    ],
+  ),
+  pair(
+    "TIFF",
+    "avif",
+    "AVIF",
+    "Convert TIFF images to AVIF to shrink scans and exports for the web while keeping transparency. Free, private, no uploads.",
+    "Turn bulky TIFF files into small AVIF images for websites and online portfolios.",
+    [
+      "TIFF scans that are tens of megabytes often become a few hundred kilobytes as AVIF.",
+      "The first page of a multi-page TIFF is the one converted to AVIF.",
+      "Keep the TIFF as your archive master and publish the AVIF.",
+    ],
+  ),
+  pair(
+    "HEIC",
+    "avif",
+    "AVIF",
+    "Convert iPhone HEIC photos to AVIF for the web: similar efficiency, much wider browser support. Batch convert privately in your browser.",
+    "Publish iPhone photos online as AVIF, which every modern browser can display, unlike HEIC.",
+    [
+      "HEIC and AVIF compress similarly well, but browsers other than Safari can't show HEIC.",
+      "GPS location from the iPhone is dropped in the AVIF.",
+      "Encode with Chrome or Edge, which can write AVIF; the panel warns if your browser can't.",
+    ],
+  ),
+  pair(
+    "SVG",
+    "avif",
+    "AVIF",
+    "Convert SVG graphics to AVIF images for the smallest raster files on modern sites. Transparency kept, free and in your browser.",
+    "Rasterise SVG artwork into AVIF images for pages that need a bitmap.",
+    [
+      "AVIF keeps the SVG's transparent background.",
+      "Very small SVGs are rendered up to 1024 px before encoding, so the AVIF stays sharp.",
+      "Flat-colour SVG artwork can show soft edges in lossy AVIF; use 90%+ quality.",
+    ],
+  ),
+  pair(
+    "ICO",
+    "avif",
+    "AVIF",
+    "Convert ICO icon files to AVIF images with transparency kept. The largest icon in the file is used. Free, private and in your browser.",
+    "Pull the biggest image out of an ICO and save it as a compact AVIF.",
+    [
+      "The largest, highest-colour image in the ICO is the one converted.",
+      "Both PNG-based and bitmap icons are supported, transparency included.",
+      "For a bigger AVIF than the icon holds, upscale it first in the image upscaler.",
+    ],
+  ),
+  pair(
+    "PDF",
+    "avif",
+    "AVIF",
+    "Convert PDF pages to AVIF images, one per page, for compact web previews and archives. Private, in your browser, with batch support.",
+    "Render each PDF page to a small AVIF image for previews and galleries.",
+    [
+      "Each page is rendered locally with pdf.js and saved as its own AVIF.",
+      "AVIF page images are often smaller than WebP or JPG at the same sharpness.",
+      "Confidential PDFs never leave your device during conversion.",
+    ],
+  ),
+  pair(
     "TIFF",
     "jpeg",
     "JPG",
@@ -781,6 +1145,32 @@ export const CONVERT_PAIRS: ConvertPair[] = [
     ],
   ),
 ];
+
+/**
+ * The handful of pairs linked from the site footer. Every pair is still
+ * linked from the Convert guide on / and on each format page, and listed in
+ * the sitemap, so the footer stays short.
+ */
+const POPULAR_PAIR_SLUGS = [
+  "heic-to-jpg",
+  "webp-to-png",
+  "webp-to-jpg",
+  "png-to-jpg",
+  "jpg-to-png",
+  "png-to-webp",
+  "jpg-to-webp",
+  "avif-to-jpg",
+  "avif-to-png",
+  "svg-to-png",
+  "png-to-ico",
+  "jpg-to-pdf",
+] as const;
+
+export const POPULAR_PAIRS: ConvertPair[] = POPULAR_PAIR_SLUGS.map((s) => {
+  const p = CONVERT_PAIRS.find((x) => x.slug === s);
+  if (!p) throw new Error(`Unknown popular pair: ${s}`);
+  return p;
+});
 
 export function pairBySlug(slug: string): ConvertPair | undefined {
   return CONVERT_PAIRS.find((p) => p.slug === slug);

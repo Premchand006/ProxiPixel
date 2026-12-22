@@ -79,7 +79,7 @@ function pairSteps(p: ConvertPair): string[] {
   return [
     `Drop, paste or pick your ${p.fromLabel} files. You can add as many as you like.`,
     `${p.toLabel} is already selected as the output format${
-      p.to === "jpeg" || p.to === "webp"
+      p.to === "jpeg" || p.to === "webp" || p.to === "avif"
         ? "; adjust the quality if you need smaller files"
         : ""
     }.`,

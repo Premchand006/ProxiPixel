@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  CONVERT_PAIRS,
+  POPULAR_PAIRS,
   REPO_URL,
   SITE_NAME,
   SITE_TAGLINE,
@@ -31,7 +31,7 @@ export function SiteFooter() {
         <nav aria-label="Popular conversions" className="footcol">
           <h2 className="foothead">Popular conversions</h2>
           <ul className="footpairs">
-            {CONVERT_PAIRS.map((p) => (
+            {POPULAR_PAIRS.map((p) => (
               <li key={p.slug}>
                 <Link href={pairPath(p)}>
                   {p.fromLabel} to {p.toLabel}
