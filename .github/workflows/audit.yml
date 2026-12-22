@@ -1,0 +1,29 @@
+name: Dependency audit
+
+# CI audits production dependencies on every push. This weekly run audits
+# everything, including build, test and lint tooling, so a vulnerable
+# devDependency is still reported. A failed run notifies the repository owner
+# without blocking pull requests.
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Audit all dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Audit
+        run: pnpm audit --audit-level high

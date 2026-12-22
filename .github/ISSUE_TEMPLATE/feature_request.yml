@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest a new tool, format or option.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do?
+      description: The task you are trying to get done, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How could ProxiPixel help?
+  - type: checkboxes
+    id: on-device
+    attributes:
+      label: Privacy
+      options:
+        - label: This can work entirely in the browser, without uploading the file.
