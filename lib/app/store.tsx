@@ -27,7 +27,7 @@ import {
   type UpscaleUIOptions,
   type WatermarkUIOptions,
 } from "./types";
-import type { ImageFormat, VideoOptions } from "@/lib/engine/types";
+import type { VideoOptions } from "@/lib/engine/types";
 import { isJpeg, isPdf, makeThumb, pngSize } from "./files";
 import { videoMeta } from "./video-meta";
 import { runJob } from "./process";
@@ -124,21 +124,21 @@ function toJobInput(
 export function StudioProvider({
   children,
   initialMode = "convert",
-  initialConvertFormat,
+  initialConvert,
 }: {
   children: ReactNode;
   /** Tool selected on first render (each landing page opens its own tool). */
   initialMode?: Mode;
-  /** Convert output preselected by a format page such as /convert/heic-to-jpg. */
-  initialConvertFormat?: ImageFormat;
+  /** Convert settings preselected by a format page such as /convert/heic-to-jpg. */
+  initialConvert?: Partial<ConvertOptions>;
 }) {
   const { toast } = useToast();
   const [mode, setModeState] = useState<Mode>(initialMode);
   const [options, setOptions] = useState<Options>(() =>
-    initialConvertFormat
+    initialConvert
       ? {
           ...DEFAULT_OPTIONS,
-          convert: { ...DEFAULT_OPTIONS.convert, fmt: initialConvertFormat },
+          convert: { ...DEFAULT_OPTIONS.convert, ...initialConvert },
         }
       : DEFAULT_OPTIONS,
   );
@@ -230,7 +230,7 @@ export function StudioProvider({
           f.type.startsWith("image/") ||
           f.type.startsWith("video/") ||
           VIDEO_EXT.test(f.name) ||
-          /\.(heic|heif|tif|tiff|pdf)$/i.test(f.name),
+          /\.(heic|heif|tif|tiff|svg|ico|pdf)$/i.test(f.name),
       );
 
       for (const file of files) {

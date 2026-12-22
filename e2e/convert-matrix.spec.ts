@@ -27,9 +27,22 @@ const INPUTS = [
   "bmp",
   "tiff",
   "heic",
+  "svg",
+  "ico",
   "pdf",
 ];
-const OUTPUTS = ["png", "jpeg", "webp", "avif", "bmp", "gif", "tiff", "pdf"];
+const OUTPUTS = [
+  "png",
+  "jpeg",
+  "webp",
+  "avif",
+  "bmp",
+  "gif",
+  "tiff",
+  "ico",
+  "svg",
+  "pdf",
+];
 
 for (const input of INPUTS) {
   test(`convert ${input} → every format`, async ({ page }) => {

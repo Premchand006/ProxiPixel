@@ -62,6 +62,8 @@ const IMAGE_FORMATS = new Set([
   "bmp",
   "gif",
   "tiff",
+  "ico",
+  "svg",
 ]);
 
 export default async function SharePage({

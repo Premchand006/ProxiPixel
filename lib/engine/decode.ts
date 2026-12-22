@@ -1,5 +1,7 @@
-import { newCanvas, ctx2d, type Canvas } from "./canvas";
+import { newCanvas, ctx2d, rawToCanvas, type Canvas } from "./canvas";
 import type { UtifModule } from "./external";
+import { decodeIco, type IcoImage } from "./ico";
+import { svgLengthPx, svgRenderSize } from "./svg";
 
 /**
  * Decode any browser-native image (PNG/JPEG/WebP/AVIF/GIF/BMP, and HEIC on
@@ -73,13 +75,82 @@ async function decodeHeic(file: File): Promise<Canvas> {
 }
 
 /**
+ * Rasterise an SVG. The root gets an explicit pixel width and height (see
+ * {@link svgRenderSize}) before the browser draws it, because an SVG with
+ * only a viewBox, or a percentage size, has no intrinsic size in an `<img>`.
+ * Drawing through `<img>` also means scripts and external resources in the
+ * file are never run or fetched.
+ */
+async function decodeSvg(file: File): Promise<Canvas> {
+  const text = await file.text();
+  const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+  const root = doc.documentElement;
+  if (
+    doc.getElementsByTagName("parsererror").length ||
+    root.localName !== "svg"
+  ) {
+    throw new Error("Couldn’t read SVG (invalid XML)");
+  }
+  const { width, height } = svgRenderSize({
+    width: root.getAttribute("width"),
+    height: root.getAttribute("height"),
+    viewBox: root.getAttribute("viewBox"),
+  });
+  // Without a viewBox, changing width/height crops instead of scaling, so
+  // pin the original coordinate system first.
+  if (!root.getAttribute("viewBox")) {
+    const w = svgLengthPx(root.getAttribute("width"));
+    const h = svgLengthPx(root.getAttribute("height"));
+    if (w && h) root.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  }
+  root.setAttribute("width", String(width));
+  root.setAttribute("height", String(height));
+  const svg = new XMLSerializer().serializeToString(doc);
+  return blobToCanvas(new Blob([svg], { type: "image/svg+xml" }));
+}
+
+/**
+ * Decode an ICO: the largest image in the icon, whether it is stored as PNG
+ * or as a BMP bitmap. Falls back to the browser's own ICO decoder for
+ * variants the parser doesn't handle.
+ */
+async function decodeIcoFile(file: File): Promise<Canvas> {
+  let img: IcoImage;
+  try {
+    img = decodeIco(new Uint8Array(await file.arrayBuffer()));
+  } catch {
+    return blobToCanvas(file);
+  }
+  return img.kind === "png"
+    ? blobToCanvas(
+        new Blob([img.bytes as Uint8Array<ArrayBuffer>], { type: "image/png" }),
+      )
+    : rawToCanvas(img.image);
+}
+
+export function isSvgFile(file: File): boolean {
+  return /\.svg$/i.test(file.name) || file.type === "image/svg+xml";
+}
+
+export function isIcoFile(file: File): boolean {
+  return (
+    /\.ico$/i.test(file.name) ||
+    file.type === "image/x-icon" ||
+    file.type === "image/vnd.microsoft.icon"
+  );
+}
+
+/**
  * Decode an input file to a canvas. HEIC/HEIF go through {@link decodeHeic},
- * TIFF through `UTIF`; everything else uses the browser's native image
- * decoding. (PDFs are handled separately in `pdf.ts`.)
+ * TIFF through `UTIF`, SVG and ICO through their own decoders; everything
+ * else uses the browser's native image decoding. (PDFs are handled
+ * separately in `pdf.ts`.)
  */
 export async function decodeFile(file: File): Promise<Canvas> {
   const ext = (file.name.split(".").pop() || "").toLowerCase();
   const t = file.type;
+  if (isSvgFile(file)) return decodeSvg(file);
+  if (isIcoFile(file)) return decodeIcoFile(file);
   if (
     ext === "heic" ||
     ext === "heif" ||

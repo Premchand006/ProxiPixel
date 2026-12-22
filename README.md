@@ -40,16 +40,16 @@ TypeScript engines.
 
 Eight tools in one workspace, each with its own landing page:
 
-| Tool                                        | Capability                                                                                                                       | Formats                                                                    |
-| :------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------- |
-| **Convert** (`/`)                           | Re-encode between image formats, including PDF ⇄ image                                                                           | PNG · JPG · WebP · AVIF · BMP · GIF · TIFF · PDF · HEIC (input)            |
-| **Upscale** (`/image-upscaler`)             | Enlarge up to 4K UHD with gamma-correct Lanczos resampling, linear-light denoise, noise-gated clarity and thresholded sharpening | Any image, up to 3840 px on the long edge                                  |
-| **Optimize** (`/image-compressor`)          | Compress to a target quality, or to a target file size found by binary search                                                    | AVIF · WebP · JPG, with an optional width cap                              |
-| **Watermark** (`/gemini-watermark-remover`) | Remove Gemini's visible logo by solving the alpha-blend equation, with no generative fill                                        | PNG · JPG · WebP                                                           |
-| **AI label** (`/ai-label-remover`)          | Strip the C2PA, IPTC and XMP metadata behind "Made with AI" labels, without re-encoding                                          | JPG · PNG · WebP lossless; AVIF · HEIC · GIF · TIFF · BMP saved as PNG     |
-| **Video** (`/video-converter`)              | Transcode, trim, crop to an aspect ratio, change frame rate and mute, using FFmpeg.wasm                                          | MP4 (H.264) · WebM (VP9) · GIF                                             |
-| **Documents** (`/document-converter`)       | Two-way conversion of documents and spreadsheets, bridged through tables                                                         | DOCX · ODT · RTF · PDF · MD · HTML · TXT · XLSX · CSV · ODS · PPTX (input) |
-| **PDF tools** (`/pdf-tools`)                | Merge, split, remove, extract, reorder, rotate, crop margins and add page numbers                                                | PDF                                                                        |
+| Tool                                        | Capability                                                                                                                       | Formats                                                                     |
+| :------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------- |
+| **Convert** (`/`)                           | Re-encode between image formats, including PDF ⇄ image                                                                           | PNG · JPG · WebP · AVIF · BMP · GIF · TIFF · ICO · SVG · PDF · HEIC (input) |
+| **Upscale** (`/image-upscaler`)             | Enlarge up to 4K UHD with gamma-correct Lanczos resampling, linear-light denoise, noise-gated clarity and thresholded sharpening | Any image, up to 3840 px on the long edge                                   |
+| **Optimize** (`/image-compressor`)          | Compress to a target quality, or to a target file size found by binary search                                                    | AVIF · WebP · JPG, with an optional width cap                               |
+| **Watermark** (`/gemini-watermark-remover`) | Remove Gemini's visible logo by solving the alpha-blend equation, with no generative fill                                        | PNG · JPG · WebP                                                            |
+| **AI label** (`/ai-label-remover`)          | Strip the C2PA, IPTC and XMP metadata behind "Made with AI" labels, without re-encoding                                          | JPG · PNG · WebP lossless; AVIF · HEIC · GIF · TIFF · BMP saved as PNG      |
+| **Video** (`/video-converter`)              | Transcode, trim, crop to an aspect ratio, change frame rate and mute, using FFmpeg.wasm                                          | MP4 (H.264) · WebM (VP9) · GIF                                              |
+| **Documents** (`/document-converter`)       | Two-way conversion of documents and spreadsheets, bridged through tables                                                         | DOCX · ODT · RTF · PDF · MD · HTML · TXT · XLSX · CSV · ODS · PPTX (input)  |
+| **PDF tools** (`/pdf-tools`)                | Merge, split, remove, extract, reorder, rotate, crop margins and add page numbers                                                | PDF                                                                         |
 
 **Every tool also includes:**
 
@@ -107,10 +107,10 @@ flowchart LR
     A["Drop · click · paste"] --> B{File type}
     B -->|image| C["Decode → Canvas"]
     B -->|PDF| D["pdf.js → page canvases"]
-    B -->|HEIC / TIFF| E["heic-to · UTIF"]
+    B -->|HEIC / TIFF / SVG / ICO| E["heic-to · UTIF · SVG raster · ICO parser"]
     C & D & E --> F["RawImage<br/>RGBA, DOM-free"]
     F --> G["Engine<br/>convert · upscale · optimize · watermark"]
-    G --> H["Encode<br/>PNG · JPG · WebP · AVIF · BMP · GIF · TIFF · PDF"]
+    G --> H["Encode<br/>PNG · JPG · WebP · AVIF · BMP · GIF · TIFF · ICO · SVG · PDF"]
     H --> I["Download · ZIP · Save to library"]
 ```
 
@@ -200,7 +200,7 @@ structured data, `llms.txt` and the on-page guides can't drift apart.
 | Piece              | Where                                                                      | What it does                                                                                                         |
 | :----------------- | :------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
 | Tool landing pages | `app/[tool]/page.tsx`                                                      | `/image-upscaler`, `/pdf-tools`, …: open the studio on that tool with its own H1, intro and guide                    |
-| Format pages       | `app/convert/[pair]/page.tsx`                                              | 12 curated pairs such as `/convert/heic-to-jpg`, with the output format preselected and pair-specific notes          |
+| Format pages       | `app/convert/[pair]/page.tsx`                                              | 25 curated pairs such as `/convert/heic-to-jpg`, with the output format preselected and pair-specific notes          |
 | Tab ⇄ URL sync     | `components/Studio.tsx`                                                    | Switching tabs updates the URL and `<title>` (via `history.replaceState`), keeping queued files                      |
 | Metadata           | `lib/seo/metadata.ts`                                                      | Canonical URL, Open Graph, Twitter card and keywords per page; `noindex` for account and share pages                 |
 | Structured data    | `lib/seo/jsonld.ts`                                                        | `WebSite` + `Organization` site-wide, a free `WebApplication` per tool, `BreadcrumbList` on sub-pages                |

@@ -14,6 +14,8 @@ export const EXT: Record<string, string> = {
   bmp: "bmp",
   gif: "gif",
   tiff: "tiff",
+  ico: "ico",
+  svg: "svg",
   pdf: "pdf",
 };
 
@@ -26,6 +28,8 @@ export const MIME: Record<string, string> = {
   bmp: "image/bmp",
   gif: "image/gif",
   tiff: "image/tiff",
+  ico: "image/x-icon",
+  svg: "image/svg+xml",
   pdf: "application/pdf",
 };
 

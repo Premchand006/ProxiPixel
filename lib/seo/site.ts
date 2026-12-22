@@ -7,7 +7,7 @@
  * Plain data only (no React, no Node APIs): it's imported by Server
  * Components, metadata routes and client components alike.
  */
-import type { Mode } from "@/lib/app/types";
+import type { JpegExt, Mode } from "@/lib/app/types";
 import type { ImageFormat } from "@/lib/engine/types";
 
 export const SITE_NAME = "ProxiPixel";
@@ -87,7 +87,7 @@ export const TOOLS: Record<Mode, ToolPage> = {
     name: "Image converter",
     title: "Private Image Converter & Media Tools",
     description:
-      "Convert images between PNG, JPG, WebP, AVIF, HEIC, TIFF, GIF and PDF right in your browser. Free, no sign-up, no uploads: files never leave your device.",
+      "Convert images between PNG, JPG, WebP, AVIF, HEIC, SVG, ICO, TIFF, GIF and PDF in your browser. Free, no sign-up, no uploads: files stay on your device.",
     h1: "Free image converter that never uploads your files",
     lead: "Change an image's format without compressing or resizing it, entirely on your device.",
     keywords: [
@@ -99,7 +99,7 @@ export const TOOLS: Record<Mode, ToolPage> = {
       "private image converter",
     ],
     steps: [
-      "Drop, paste or pick one or more images (HEIC, TIFF and PDF pages included).",
+      "Drop, paste or pick one or more images (HEIC, TIFF, SVG, ICO and PDF pages included).",
       "Choose the output format and, for JPG, WebP or AVIF, the quality.",
       "Press Convert, then download each result or everything as a ZIP.",
     ],
@@ -110,7 +110,7 @@ export const TOOLS: Record<Mode, ToolPage> = {
       "Each PDF page becomes its own image",
     ],
     formats:
-      "Input: PNG, JPG, WebP, AVIF, BMP, GIF, TIFF, HEIC/HEIF and PDF. Output: PNG, JPG, WebP, AVIF, BMP, GIF, TIFF and PDF.",
+      "Input: PNG, JPG, WebP, AVIF, BMP, GIF, TIFF, HEIC/HEIF, SVG, ICO and PDF. Output: PNG, JPG, WebP, AVIF, BMP, GIF, TIFF, ICO, SVG and PDF.",
     questions: [
       PRIVACY_QA,
       {
@@ -151,7 +151,7 @@ export const TOOLS: Record<Mode, ToolPage> = {
       "Thresholded sharpening that crisps edges without halos",
     ],
     formats:
-      "Any supported image in; PNG, JPG, WebP, AVIF, BMP, GIF, TIFF or PDF out.",
+      "Any supported image in; PNG, JPG, WebP, AVIF, BMP, GIF, TIFF, ICO, SVG or PDF out.",
     questions: [
       PRIVACY_QA,
       {
@@ -440,6 +440,8 @@ export interface ConvertPair {
   toLabel: string;
   /** Output format preselected in the Convert tool. */
   to: ImageFormat;
+  /** JPEG file extension preselected, for pairs where `.jpg` vs `.jpeg` matters. */
+  ext?: JpegExt;
   title: string;
   description: string;
   h1: string;
@@ -455,12 +457,14 @@ function pair(
   description: string,
   lead: string,
   notes: string[],
+  ext?: JpegExt,
 ): ConvertPair {
   return {
     slug: `${from.toLowerCase()}-to-${toLabel.toLowerCase()}`,
     fromLabel: from,
     toLabel,
     to,
+    ...(ext && { ext }),
     title: `${from} to ${toLabel} Converter, Free and Private`,
     description,
     h1: `Convert ${from} to ${toLabel} in your browser`,
@@ -571,6 +575,54 @@ export const CONVERT_PAIRS: ConvertPair[] = [
     ],
   ),
   pair(
+    "JPG",
+    "avif",
+    "AVIF",
+    "Convert JPG photos to AVIF for the smallest web images at high quality. Adjustable quality and batch export, all private in your browser.",
+    "Squeeze JPG photos into AVIF, the most efficient image format modern browsers support.",
+    [
+      "AVIF is often around half the size of a JPG at similar visual quality.",
+      "Encoding AVIF needs browser support: current Chrome and Edge can encode it; the panel tells you if yours can't.",
+      "AVIF encoding is slower than JPG or WebP, so large batches take a little longer.",
+    ],
+  ),
+  pair(
+    "JPG",
+    "gif",
+    "GIF",
+    "Convert JPG images to GIF for older apps, forums and tools that expect GIF files. Batch convert in your browser with no uploads or sign-up.",
+    "Turn a JPG into a GIF for places that only accept GIF, without leaving your browser.",
+    [
+      "GIF is limited to 256 colours, so photos can show banding or dithering; graphics and simple images convert best.",
+      "The result is a single-frame still GIF, not an animation.",
+      "GIF files of photos are often larger than the JPG original, despite the reduced colours.",
+    ],
+  ),
+  pair(
+    "JPG",
+    "bmp",
+    "BMP",
+    "Convert JPG to BMP for legacy software, embedded displays and tools that need uncompressed bitmaps. Free, private and runs in your browser.",
+    "Get an uncompressed BMP from a JPG for older Windows apps and hardware that can't read JPEG.",
+    [
+      "The BMP is uncompressed 24-bit, so expect it to be many times larger than the JPG.",
+      "BMP stores pixels exactly, so it keeps the JPG as it looks now, including any existing artefacts.",
+      "Useful for microcontroller displays, old Windows programs and tools that only read bitmaps.",
+    ],
+  ),
+  pair(
+    "JPG",
+    "tiff",
+    "TIFF",
+    "Convert JPG images to TIFF for print workflows, archiving and DTP software. Batch convert privately in your browser with no uploads.",
+    "Save JPGs as TIFF files for print shops, layout software and archival workflows that require TIFF.",
+    [
+      "The TIFF is written uncompressed, so files are large but lossless from this point on.",
+      "Converting to TIFF doesn't raise the quality of a JPG; it only prevents further compression loss.",
+      "Many printers and publishing tools prefer TIFF for its predictable, lossless pixels.",
+    ],
+  ),
+  pair(
     "AVIF",
     "jpeg",
     "JPG",
@@ -605,6 +657,116 @@ export const CONVERT_PAIRS: ConvertPair[] = [
       "Pages are rendered locally with pdf.js, so confidential documents stay on your device.",
       "Need a lossless page image instead? Pick PNG as the output.",
     ],
+  ),
+  pair(
+    "BMP",
+    "jpeg",
+    "JPG",
+    "Convert BMP bitmaps to JPG to shrink them for email, chat and the web. Adjustable quality and batch ZIP download. Free, private, no uploads.",
+    "Turn bulky uncompressed BMP files into compact JPGs that every app and website accepts.",
+    [
+      "BMP files are usually uncompressed, so the JPG is often a tiny fraction of the original size.",
+      "Old screenshots and Paint drawings are common BMP sources; use 90%+ quality to keep edges crisp.",
+      "If the bitmap has flat colours or text, PNG may give a cleaner result than JPG.",
+    ],
+  ),
+  pair(
+    "GIF",
+    "jpeg",
+    "JPG",
+    "Convert GIF images to JPG for photo apps and upload forms that reject GIF. Batch convert with adjustable quality, privately in your browser.",
+    "Save a GIF as a JPG still image for sites and apps that only accept photos.",
+    [
+      "Animated GIFs are converted as a single still frame.",
+      "Transparent parts of a GIF are flattened onto white, since JPG has no transparency.",
+      "GIF is limited to 256 colours, so converting to JPG can't add colour detail that was never there.",
+    ],
+  ),
+  pair(
+    "SVG",
+    "png",
+    "PNG",
+    "Convert SVG vector graphics to PNG images with transparency kept. Small icons are rendered sharp at 1024 px. Free, private and in your browser.",
+    "Rasterise SVG logos, icons and illustrations into PNGs for apps, documents and sites that don't take SVG.",
+    [
+      "SVGs smaller than 1024 px on the long edge are rendered at 1024 px, so icons come out crisp rather than tiny.",
+      "Transparent backgrounds stay transparent in the PNG.",
+      "Scripts and external images or fonts linked from the SVG aren't loaded, so use SVGs with embedded or outlined text for exact results.",
+    ],
+  ),
+  pair(
+    "SVG",
+    "jpeg",
+    "JPG",
+    "Convert SVG files to JPG for email, slides and upload forms that only accept photos. Adjustable quality and batch export, all in your browser.",
+    "Turn SVG graphics into JPG images that any app, phone or upload form can open.",
+    [
+      "JPG has no transparency, so transparent parts of the SVG are filled with white.",
+      "Flat-colour graphics show JPG artefacts easily; use 95% quality or pick PNG instead.",
+      "The SVG is rendered at its declared size, scaled up to at least 1024 px when smaller.",
+    ],
+  ),
+  pair(
+    "PNG",
+    "ico",
+    "ICO",
+    "Convert PNG to ICO to make a favicon or Windows icon. Builds 16 to 256 px sizes in one file, with transparency. Free and in your browser.",
+    "Make a multi-size favicon.ico or app icon from a PNG logo, without installing an icon editor.",
+    [
+      "One ICO holds several sizes (16, 24, 32, 48, 64, 128 and 256 px), so browsers and Windows pick the sharpest.",
+      "Start from a square PNG of at least 256 × 256 px; sizes larger than the source are left out rather than upscaled.",
+      "Non-square images are centred on a transparent square instead of being stretched.",
+    ],
+  ),
+  pair(
+    "JPG",
+    "ico",
+    "ICO",
+    "Convert JPG images to ICO icons and favicons with sizes from 16 to 256 px in one file. Private, free and runs in your browser, no uploads.",
+    "Turn a photo or logo JPG into an icon file for a website favicon, shortcut or Windows folder.",
+    [
+      "Crop the JPG to a square first for the best icon; otherwise it's centred with transparent margins.",
+      "Photos lose detail at 16 and 32 px, so bold, simple images make the most readable icons.",
+      "Each icon size is stored as a PNG inside the ICO, supported by Windows Vista and later and all modern browsers.",
+    ],
+  ),
+  pair(
+    "ICO",
+    "png",
+    "PNG",
+    "Convert ICO icons and favicons to PNG with transparency kept. The largest size in the icon is extracted. Free, private and in your browser.",
+    "Pull a PNG out of a favicon.ico or Windows icon file to reuse it in designs and documents.",
+    [
+      "An ICO can hold many sizes; the largest one, with the most colours, is the one converted.",
+      "Both PNG-compressed and classic bitmap icons are read, including their transparency masks.",
+      "To get a bigger image than the icon contains, run the result through the image upscaler.",
+    ],
+  ),
+  pair(
+    "JPG",
+    "jpeg",
+    "JPEG",
+    "Convert .jpg files to .jpeg for upload forms and systems that insist on the .jpeg extension. Batch convert in your browser with no uploads.",
+    "Get files ending in .jpeg when a website, app or workflow won't accept the .jpg extension.",
+    [
+      "JPG and JPEG are the same image format; only the file extension differs.",
+      "The output is saved with a .jpeg extension. Switch the extension back to .jpg in the panel any time.",
+      "Files are re-encoded, so use a high quality such as 95% to avoid adding new compression artefacts.",
+    ],
+    "jpeg",
+  ),
+  pair(
+    "JPEG",
+    "jpeg",
+    "JPG",
+    "Convert .jpeg files to .jpg for software and sites that expect the short extension. Adjustable quality, batch support and no uploads.",
+    "Standardise a folder of .jpeg images to the more common .jpg extension in one batch.",
+    [
+      "The .jpg spelling dates from old Windows systems that allowed only three-letter extensions; both mean the same format.",
+      "Batch-convert mixed .jpeg files so a whole folder uses one consistent extension.",
+      "Re-encoding drops EXIF metadata such as GPS location, which is handy before sharing photos.",
+    ],
+    "jpg",
   ),
   pair(
     "JPG",
