@@ -62,12 +62,13 @@ export async function runJob(
   if (!canvas) throw new Error("No image source");
 
   if (mode === "convert") {
-    const { fmt } = options.convert;
+    const { fmt, jpegExt } = options.convert;
     const q = options.convert.q / 100;
     const blob = await encode(canvas, fmt, q);
+    const ext = fmt === "jpeg" && jpegExt === "jpeg" ? "jpeg" : EXT[fmt];
     return {
       resultBlob: blob,
-      resultName: `${base}.${EXT[fmt]}`,
+      resultName: `${base}.${ext}`,
       resultKind: "convert",
     };
   }
@@ -183,7 +184,7 @@ export async function runJob(
 /**
  * AI-label removal. JPEG, PNG and WebP are rewritten without their provenance
  * metadata and the image data is copied byte for byte. Other containers (AVIF,
- * HEIC, GIF, TIFF, BMP, PDF pages) are re-encoded from the decoded pixels to
+ * HEIC, GIF, TIFF, BMP, SVG, ICO, PDF pages) are re-encoded from the decoded pixels to
  * PNG, which carries no metadata at all: on that path camera EXIF is dropped
  * even under the "ai" scope, and the result card says so.
  */

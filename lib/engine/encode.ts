@@ -8,7 +8,9 @@ import {
   type Canvas,
 } from "./canvas";
 import type { GifencModule, UtifModule } from "./external";
+import { buildIco, icoSizes } from "./ico";
 import { encodePDF } from "./pdf";
+import { svgWrappingPng } from "./svg";
 
 /** File extension per output format (note: JPEG -> `.jpg`). */
 export const EXT: Record<ImageFormat, string> = {
@@ -19,6 +21,8 @@ export const EXT: Record<ImageFormat, string> = {
   bmp: "bmp",
   gif: "gif",
   tiff: "tiff",
+  ico: "ico",
+  svg: "svg",
   pdf: "pdf",
 };
 
@@ -31,6 +35,8 @@ export const OUT_CONVERT: ReadonlyArray<readonly [ImageFormat, string]> = [
   ["bmp", "BMP"],
   ["gif", "GIF"],
   ["tiff", "TIFF"],
+  ["ico", "ICO"],
+  ["svg", "SVG"],
   ["pdf", "PDF"],
 ];
 
@@ -122,6 +128,79 @@ export async function encodeTIFF(canvas: Canvas): Promise<Blob> {
   return new Blob([buf], { type: "image/tiff" });
 }
 
+/**
+ * Draw `src` into a `size`×`size` square, fitted and centred on transparency.
+ * Large reductions are done in halving steps, since a single drawImage at a
+ * small fraction of the size skips most source pixels and aliases.
+ */
+function squareIcon(src: Canvas, size: number): Canvas {
+  let cur = src;
+  while (Math.max(cur.width, cur.height) >= size * 2) {
+    const half = newCanvas(
+      Math.max(1, Math.round(cur.width / 2)),
+      Math.max(1, Math.round(cur.height / 2)),
+    );
+    const hx = ctx2d(half);
+    hx.imageSmoothingQuality = "high";
+    hx.drawImage(cur, 0, 0, half.width, half.height);
+    cur = half;
+  }
+  const scale = size / Math.max(cur.width, cur.height);
+  const w = Math.max(1, Math.round(cur.width * scale));
+  const h = Math.max(1, Math.round(cur.height * scale));
+  const out = newCanvas(size, size);
+  const x = ctx2d(out);
+  x.imageSmoothingQuality = "high";
+  x.drawImage(
+    cur,
+    Math.floor((size - w) / 2),
+    Math.floor((size - h) / 2),
+    w,
+    h,
+  );
+  return out;
+}
+
+/**
+ * ICO with PNG-compressed images at the standard icon sizes up to 256px
+ * (only sizes no larger than the source, so nothing is upscaled). Non-square
+ * images are centred on a transparent square.
+ */
+export async function encodeICO(canvas: Canvas): Promise<Blob> {
+  const sizes = icoSizes(Math.max(canvas.width, canvas.height));
+  const images = await Promise.all(
+    sizes.map(async (size) => {
+      const png = await canvasBlob(squareIcon(canvas, size), "image/png");
+      return {
+        width: size,
+        height: size,
+        png: new Uint8Array(await png.arrayBuffer()),
+      };
+    }),
+  );
+  return new Blob([buildIco(images)], { type: "image/x-icon" });
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result as string);
+    r.onerror = () => rej(r.error ?? new Error("Couldn’t read image"));
+    r.readAsDataURL(blob);
+  });
+}
+
+/** SVG that embeds the image as a PNG at its native size (not traced). */
+export async function encodeSVG(canvas: Canvas): Promise<Blob> {
+  const png = await canvasBlob(canvas, "image/png");
+  const svg = svgWrappingPng(
+    await blobToDataUrl(png),
+    canvas.width,
+    canvas.height,
+  );
+  return new Blob([svg], { type: "image/svg+xml" });
+}
+
 /** Probe whether this browser can actually encode AVIF (cached). */
 let avifEncodeOK: boolean | null = null;
 export async function avifSupported(): Promise<boolean> {
@@ -166,6 +245,10 @@ export async function encode(
       return encodeGIF(canvas);
     case "tiff":
       return encodeTIFF(canvas);
+    case "ico":
+      return encodeICO(canvas);
+    case "svg":
+      return encodeSVG(canvas);
     case "pdf":
       return encodePDF(canvas);
     default:

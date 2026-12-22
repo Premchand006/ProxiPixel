@@ -12,7 +12,16 @@ export interface RawImage {
 }
 
 export type ImageFormat =
-  "png" | "jpeg" | "webp" | "avif" | "bmp" | "gif" | "tiff" | "pdf";
+  | "png"
+  | "jpeg"
+  | "webp"
+  | "avif"
+  | "bmp"
+  | "gif"
+  | "tiff"
+  | "ico"
+  | "svg"
+  | "pdf";
 
 export type ResampleMethod = "lanczos" | "smooth";
 

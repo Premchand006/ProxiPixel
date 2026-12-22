@@ -3,6 +3,7 @@
 import { useStudio } from "@/lib/app/store";
 import { OUT_CONVERT } from "@/lib/engine/encode";
 import type { ImageFormat } from "@/lib/engine/types";
+import type { JpegExt } from "@/lib/app/types";
 import { RunButton } from "@/components/RunButton";
 
 const WARN: Partial<Record<ImageFormat, string>> = {
@@ -10,6 +11,8 @@ const WARN: Partial<Record<ImageFormat, string>> = {
   tiff: "TIFF here is uncompressed (large files, lossless).",
   pdf: "Each image becomes a one-page PDF sized to fit.",
   bmp: "BMP is uncompressed 24-bit.",
+  ico: "ICO holds icon sizes from 16 up to 256 px (no larger than the image). Non-square images are centred on a transparent square.",
+  svg: "The SVG embeds the image as pixels; it isn’t traced into vector shapes.",
 };
 
 // Pixel re-encodes images to pixel formats, plus PDF as a one-page wrap
@@ -22,7 +25,7 @@ const DOCUMENT_GROUP = OUT_CONVERT.filter(([v]) => DOCUMENT_FORMATS.has(v));
 
 export function ConvertPanel() {
   const { options, setConvert, avifOK } = useStudio();
-  const { fmt, q } = options.convert;
+  const { fmt, q, jpegExt } = options.convert;
   const lossy = fmt === "jpeg" || fmt === "webp" || fmt === "avif";
   const hint =
     fmt === "avif"
@@ -56,6 +59,19 @@ export function ConvertPanel() {
           </optgroup>
         </select>
       </div>
+      {fmt === "jpeg" && (
+        <div className="field">
+          <label htmlFor="cExt">File extension</label>
+          <select
+            id="cExt"
+            value={jpegExt}
+            onChange={(e) => setConvert({ jpegExt: e.target.value as JpegExt })}
+          >
+            <option value="jpg">.jpg</option>
+            <option value="jpeg">.jpeg</option>
+          </select>
+        </div>
+      )}
       {lossy && (
         <div className="field" id="cQwrap">
           <label htmlFor="cQ">Quality</label>

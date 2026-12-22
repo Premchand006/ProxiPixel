@@ -149,7 +149,14 @@ export function Studio({
 }) {
   const pair = pairSlug ? pairBySlug(pairSlug) : undefined;
   return (
-    <StudioProvider initialMode={initialMode} initialConvertFormat={pair?.to}>
+    <StudioProvider
+      initialMode={initialMode}
+      initialConvert={
+        pair
+          ? { fmt: pair.to, ...(pair.ext && { jpegExt: pair.ext }) }
+          : undefined
+      }
+    >
       <StudioLayout pair={pair} />
     </StudioProvider>
   );

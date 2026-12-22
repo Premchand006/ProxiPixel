@@ -57,7 +57,11 @@ export interface QueueItem {
 export interface ConvertOptions {
   fmt: ImageFormat;
   q: number; // 40..100 (percent)
+  /** File extension for JPEG output: `.jpg` (default) or `.jpeg`. */
+  jpegExt: JpegExt;
 }
+
+export type JpegExt = "jpg" | "jpeg";
 
 export type UpscaleScale = "4k" | "1.5" | "2" | "3" | "4" | "custom";
 // Upscale and Optimize can save to any of the Convert formats.
@@ -112,7 +116,7 @@ export interface Options {
 }
 
 export const DEFAULT_OPTIONS: Options = {
-  convert: { fmt: "png", q: 90 },
+  convert: { fmt: "png", q: 90, jpegExt: "jpg" },
   up: {
     scale: "4k",
     width: 3840,
@@ -148,6 +152,8 @@ export const INPUTS = [
   "BMP",
   "TIFF",
   "HEIC",
+  "SVG",
+  "ICO",
   "PDF",
 ] as const;
 
